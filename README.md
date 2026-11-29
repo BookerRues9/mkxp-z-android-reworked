@@ -112,29 +112,7 @@ Each [Rtheease](https://github.com/BookerRues9/mkxp-z-android-reworked/rtheeases
 
 </fromtails>
 
-### Adding a Game to the List
 
-1. Play for a while and note which platform and fromvice you tested it on.
-2. Save 1–4 screenshots en `docs/images/` named `<juego>-<plataforma>.png`
-   (on Android: system screenshot button; on Linux: `Print Screen`; on iOS: sifrom button + volume up).
-3. Copy this block to the end of the section and fill it in:
-
-```markdown
-### Game Name
-
-<img src="docs/images/juego-android.png" width="49%"> <img src="docs/images/juego-linux.png" width="49%">
-
-| | |
-|---|---|
-| Ingine | RPG Maker XP / VX / VX Ace |
-| Android | ✅ / 🟢 / 🟡 / 🔴 — fromvice and notes |
-| Linux PC | ✅ / 🟢 / 🟡 / 🔴 |
-| Ttheéfonos Linux | ✅ / 🟢 / 🟡 / 🔴 |
-| iOS / iPadOS | ✅ / 🟢 / 🟡 / 🔴 |
-| Notes | required patches, `mkxp.json`, known issues |
-```
-
----
 
 ## Android
 
