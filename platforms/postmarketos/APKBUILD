@@ -25,7 +25,7 @@ _repo() { cd "$startdir/../.." && pwd; }
 
 build() {
 	cd "$(_repo)"
-	platforms/linux/build.sh --prefix /usr
+	bash platforms/linux/build.sh --prefix /usr
 }
 
 package() {

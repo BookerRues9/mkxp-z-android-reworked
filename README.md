@@ -11,17 +11,16 @@ Basado en <a href="https://github.com/mkxp-z/mkxp-z">mkxp-z</a>.
 </p>
 
 <p align="center">
-[![Android](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/android.yml)
-[![Linux + Ubuntu Touch](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/linux.yml)
-[![postmarketOS](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/postmarketos.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/postmarketos.yml)
-[![iOS](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/ios.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/ios.yml)
-[![Dependencias](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/update-deps.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/update-deps.yml)
+[![Android](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/android.yml)
+[![Linux + Ubuntu Touch](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml)
+[![postmarketOS](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/postmarketos.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/postmarketos.yml)
+[![iOS](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/ios.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/ios.yml)
+[![Dependencias](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/update-deps.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/update-deps.yml)
 </p>
 
 > Las insignias muestran el resultado de la última compilación en `main`:
 > **passing** (verde) = compila bien, **failing** (rojo) = algo se rompió,
-> **no status** = todavía no se ha ejecutado. Como el repositorio es privado,
-> solo se ven con una sesión de GitHub que tenga acceso al repo.
+> **no status** = todavía no se ha ejecutado.
 
 ---
 
@@ -45,12 +44,12 @@ Basado en <a href="https://github.com/mkxp-z/mkxp-z">mkxp-z</a>.
 
 | Plataforma | Versiones | Arquitecturas | Paquete | Compilación | Probado en un dispositivo |
 |---|---|---|---|---|---|
-| **Android** | 4.4 KitKat → Android 17 (64 bits desde 5.0) | armeabi-v7a, arm64-v8a, x86, x86_64 | `.apk` (universal y por ABI) | [![Android](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/android.yml) | ✅ Moto G34 |
-| **Linux PC** (Debian, Ubuntu, Mint, Fedora…) | glibc 2.36+ (Debian 12+, Ubuntu 22.10+) | x86_64, arm64 | `.deb`, `.tar.gz` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/linux.yml) | ✅ Ubuntu 24.04 (x86_64) |
-| **Mobian / Droidian** | Debian 12+ | arm64 | `.deb` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/linux.yml) | 🟡 compila, sin probar en teléfono |
-| **Ubuntu Touch** | 24.04-1.x | arm64, x86_64 | `.click` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/linux.yml) | 🟡 compila, sin probar en teléfono |
-| **postmarketOS / Alpine** | edge (compilado contra Alpine edge) | aarch64, x86_64 | `.apk` de Alpine | [![postmarketOS](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/postmarketos.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/postmarketos.yml) | 🟡 compila, sin probar en teléfono |
-| **iOS / iPadOS** | 14+ | arm64 | `.ipa` (firma ad-hoc) | [![iOS](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/ios.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-private/actions/workflows/ios.yml) | 🟡 compila, sin probar en iPhone/iPad |
+| **Android** | 4.4 KitKat → Android 17 (64 bits desde 5.0) | armeabi-v7a, arm64-v8a, x86, x86_64 | `.apk` (universal y por ABI) | [![Android](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/android.yml) | ✅ Moto G34 |
+| **Linux PC** (Debian, Ubuntu, Mint, Fedora…) | glibc 2.36+ (Debian 12+, Ubuntu 22.10+) | x86_64, arm64 | `.deb`, `.tar.gz` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml) | ✅ Ubuntu 24.04 (x86_64) |
+| **Mobian / Droidian** | Debian 12+ | arm64 | `.deb` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml) | 🟡 compila, sin probar en teléfono |
+| **Ubuntu Touch** | 24.04-1.x | arm64, x86_64 | `.click` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml) | 🟡 compila, sin probar en teléfono |
+| **postmarketOS / Alpine** | edge (compilado contra Alpine edge) | aarch64, x86_64 | `.apk` de Alpine | [![postmarketOS](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/postmarketos.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/postmarketos.yml) | 🟡 compila, sin probar en teléfono |
+| **iOS / iPadOS** | 14+ | arm64 | `.ipa` (firma ad-hoc) | [![iOS](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/ios.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/ios.yml) | 🟡 compila, sin probar en iPhone/iPad |
 | Sailfish OS | — | — | — | — | ❌ no soportado (RPM y glibc antiguo; necesita su SDK) |
 
 Todas comparten el mismo motor (`app/jni/mkxp-z`) y las mismas versiones de
@@ -60,7 +59,7 @@ plataformas lo hace el propio motor (`app/jni/mkxp-z/src/portable/`).
 
 ## Descargas
 
-Cada [Release](https://github.com/BookerRues9/mkxp-z-android-private/releases) trae todos los paquetes:
+Cada [Release](https://github.com/BookerRues9/mkxp-z-android-reworked/releases) trae todos los paquetes:
 
 | Archivo | Para |
 |---|---|

@@ -64,7 +64,7 @@ at() { # name srcdir [configure args...]   (autotools, built in a copy)
 }
 
 # --------------------------------------------------------------- sources
-(cd app/jni && ./get_deps.sh)
+(cd app/jni && bash get_deps.sh)
 J="$ROOT/app/jni"
 
 # --------------------------------------------------------------- libraries

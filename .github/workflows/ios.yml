@@ -47,7 +47,7 @@ jobs:
       - name: Build
         run: |
           export PATH="$(brew --prefix bison)/bin:$(brew --prefix ruby@3.3)/bin:$PATH"
-          platforms/ios/build.sh
+          bash platforms/ios/build.sh
       - uses: actions/cache/save@v4
         if: always()
         with:

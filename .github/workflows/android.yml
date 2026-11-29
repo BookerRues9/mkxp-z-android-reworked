@@ -90,7 +90,7 @@ jobs:
       - name: Download dependencies
         if: steps.cache-native.outputs.cache-hit != 'true'
         working-directory: app/jni
-        run: ./get_deps.sh
+        run: bash get_deps.sh
 
       - name: Build native dependencies
         if: steps.cache-native.outputs.cache-hit != 'true'
@@ -166,8 +166,8 @@ jobs:
       - name: Download sources (SDL2 & co. are built by ndk-build)
         working-directory: app/jni
         run: |
-          ./get_deps.sh
-          cd mkxp-z && chmod +x make_xxd.sh && ./make_xxd.sh
+          bash get_deps.sh
+          cd mkxp-z && sh make_xxd.sh
 
       - name: Download native builds
         uses: actions/download-artifact@v4

@@ -12,8 +12,9 @@ ARCH=$(dpkg --print-architecture)
 C="$ROOT/build/click"
 rm -rf "$C"; mkdir -p "$C"
 cp -a "$ROOT/build/linux/root/usr/." "$C/"
-"$ROOT/platforms/linux/bundle-libs.sh" "$C" >/dev/null
+bash "$ROOT/platforms/linux/bundle-libs.sh" "$C" >/dev/null
 cp "$HERE/mkxpz.apparmor" "$HERE/mkxpz.desktop" "$HERE/mkxp-z.sh" "$C/"
+chmod 755 "$C/mkxp-z.sh" "$C/bin/mkxp-z"
 sed -e "s/@ARCH@/$ARCH/" -e "s/@VERSION@/$VERSION/" "$HERE/manifest.json.in" > "$C/manifest.json"
 mkdir -p "$ROOT/dist"
 python3 "$HERE/make_click.py" "$C" "$ROOT/dist"

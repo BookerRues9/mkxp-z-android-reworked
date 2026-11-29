@@ -28,7 +28,7 @@ export PATH="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$ARCH/bin:$PATH"
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
 
 echo "== Sources"
-(cd app/jni && ./get_deps.sh && cd mkxp-z && chmod +x make_xxd.sh && ./make_xxd.sh)
+(cd app/jni && bash get_deps.sh && cd mkxp-z && sh make_xxd.sh)
 
 IFS=',' read -ra LIST <<< "$ABIS"
 for abi in "${LIST[@]}"; do

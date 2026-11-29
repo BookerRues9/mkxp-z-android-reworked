@@ -64,8 +64,8 @@ jobs:
               libpixman-1-dev libvorbis-dev libogg-dev libtheora-dev libuchardet-dev libssl-dev \
               zlib1g-dev libyaml-dev libcrypt-dev
             git config --global --add safe.directory "*"
-            platforms/linux/build.sh --package deb
-            platforms/ubuntu-touch/build-click.sh'
+            bash platforms/linux/build.sh --package deb
+            bash platforms/ubuntu-touch/build-click.sh'
       - name: Give the files back to the runner user
         if: always()
         run: sudo chown -R "$(id -u):$(id -g)" .
