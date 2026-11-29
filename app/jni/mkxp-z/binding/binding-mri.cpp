@@ -61,6 +61,9 @@ extern "C" {
 #include <SDL_cpuinfo.h>
 #include <SDL_filesystem.h>
 #include <SDL_loadso.h>
+#ifdef MKXPZ_IOS
+#include <SDL_misc.h>
+#endif
 #include <SDL_power.h>
 
 extern const char module_rpg1[];
@@ -99,6 +102,10 @@ void fileIntBindingInit();
 
 #ifdef MKXPZ_BUILD_ANDROID
 void androidBindingInit();
+#endif
+
+#ifdef MKXPZ_PORTABLE
+void portableBindingInit();
 #endif
 
 #ifdef MKXPZ_MINIFFI
@@ -185,6 +192,10 @@ static void mriBindingInit()
 
 #ifdef MKXPZ_BUILD_ANDROID
 	androidBindingInit();
+#endif
+
+#ifdef MKXPZ_PORTABLE
+	portableBindingInit();
 #endif
 
 #ifdef MKXPZ_MINIFFI
@@ -673,7 +684,12 @@ RB_METHOD(mkxpLaunch) {
 #endif
     }
     
+#ifdef MKXPZ_IOS
+    /* no processes on iOS: open URLs / files with the system */
+    if (SDL_OpenURL(RSTRING_PTR(cmdname)) != 0) {
+#else
     if (std::system(command.c_str()) != 0) {
+#endif
         raiseRbExc(Exception(Exception::MKXPError, "Failed to launch \"%s\"", RSTRING_PTR(cmdname)));
     }
     

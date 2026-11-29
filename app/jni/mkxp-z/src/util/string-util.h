@@ -1,7 +1,7 @@
 #ifndef STRING_UTIL_H
 #define STRING_UTIL_H
 
-#ifndef __APPLE__
+#if !defined(__APPLE__) || defined(MKXPZ_IOS)
 
 #include <string>
 

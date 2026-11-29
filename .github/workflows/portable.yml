@@ -1,0 +1,58 @@
+name: Linux & iOS packages
+
+# Runs the three platform workflows (linux.yml, postmarketos.yml, ios.yml)
+# together and attaches their packages to a release. Called by android.yml
+# when it publishes a release; can also be run by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Attach the packages to this existing release (optional)'
+        required: false
+        default: ''
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ''
+      release_tag:
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    uses: ./.github/workflows/linux.yml
+    with:
+      ref: ${{ inputs.ref }}
+
+  postmarketos:
+    uses: ./.github/workflows/postmarketos.yml
+    with:
+      ref: ${{ inputs.ref }}
+
+  ios:
+    uses: ./.github/workflows/ios.yml
+    with:
+      ref: ${{ inputs.ref }}
+
+  release:
+    if: ${{ inputs.release_tag != '' }}
+    needs: [linux, postmarketos, ios]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Attach to release ${{ inputs.release_tag }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find out -type f \( -name '*.deb' -o -name '*.click' -o -name '*.tar.gz' -o -name '*.apk' -o -name '*.ipa' \) -print0 |
+            xargs -0 gh release upload "${{ inputs.release_tag }}" --clobber -R "$GITHUB_REPOSITORY"

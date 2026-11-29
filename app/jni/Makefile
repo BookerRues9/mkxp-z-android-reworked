@@ -1,13 +1,14 @@
 NDK       := ${ANDROID_NDK_HOME}
 TOOLCHAIN := $(NDK)/toolchains/llvm/prebuilt/${ARCH}
-NPROC     := $(shell nproc)
+NPROC     := $(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 
 # Android platform API version to build:
-# (Default: 21 - Android 5.0 Lollipop)
 # See https://apilevels.com/ for Android API versions.
-# Note: If you building for 64-bit, you should target 21 and higher.
-# api 23 supports 64 bits
-API ?= 23
+# - 32-bit ABIs (armeabi-v7a, x86): API 19 (Android 4.4 KitKat), the lowest
+#   level supported by NDK r25 and SDL 2.32.
+# - 64-bit ABIs (arm64-v8a, x86_64): API 21 (Android 5.0), the first Android
+#   release with 64-bit support.
+# You can still override it: make API=21 ...
 
 # Android CPU specific variables to build:
 # (Default: ARMv7-A 32-bit)
@@ -30,6 +31,29 @@ API ?= 23
 HOST   ?= armv7a-linux-androideabi
 TARGET ?= arm-linux-androideabi
 ABI    ?= armeabi-v7a
+
+ifeq ($(ABI), arm64-v8a)
+	API ?= 21
+else ifeq ($(ABI), x86_64)
+	API ?= 21
+else
+	API ?= 19
+endif
+
+# Shorthand: "make ABI=arm64-v8a" is enough, HOST/TARGET are derived from it.
+ifeq ($(ABI), arm64-v8a)
+	HOST   := aarch64-linux-android
+	TARGET := aarch64-linux-android
+else ifeq ($(ABI), x86)
+	HOST   := i686-linux-android
+	TARGET := i686-linux-android
+else ifeq ($(ABI), x86_64)
+	HOST   := x86_64-linux-android
+	TARGET := x86_64-linux-android
+else
+	HOST   := armv7a-linux-androideabi
+	TARGET := arm-linux-androideabi
+endif
 
 # Define directories
 PREFIX            := $(HOST)$(API)
@@ -69,16 +93,28 @@ else ifeq ($(ABI), x86_64)
 	OPENSSL_TARGET := android-x86_64
 endif
 
-# Some flags for ARM arch
+# Some flags for each arch
 ifeq ($(ABI), armeabi-v7a)
-	CROSSFLAGS := -D__ARM_ARCH_7A__ -D__arm__ -march=armv7-a -mtune=cortex-a7 -mfpu=neon -mfloat-abi=softfp
+	CROSSFLAGS := -march=armv7-a -mthumb -mfpu=neon -mfloat-abi=softfp
 else ifeq ($(ABI), arm64-v8a)
-	CROSSFLAGS := -D__ARM_ARCH_8A__ -D__aarch64__ -march=armv8-a -mtune=cortex-a53
+	CROSSFLAGS := -march=armv8-a
+else ifeq ($(ABI), x86)
+	# Android x86 ABI guarantees SSSE3
+	CROSSFLAGS := -march=i686 -mssse3 -mfpmath=sse
+else ifeq ($(ABI), x86_64)
+	CROSSFLAGS := -march=x86-64 -msse4.2 -mpopcnt
 endif
 
-# Compiler/linker flags
-CFLAGS      := -O0 $(CROSSFLAGS) --sysroot=$(TOOLCHAIN)/sysroot -I$(TOOLCHAIN)/sysroot/usr/include -I$(INCDIR)
-LDFLAGS     := -L$(LIBDIR) -lm -lz
+# NDK r24+ has no GNU assembler and pixman's hand written ARM assembly uses
+# GNU-only syntax, so the C/intrinsics code paths are used on ARM instead.
+PIXMAN_ASM_ARGS := --disable-arm-simd --disable-arm-neon --disable-arm-a64-neon
+
+# 16 KB page alignment for every shared object (Android 15+ 16 KB devices)
+PAGE_LDFLAGS := -Wl,-z,max-page-size=16384
+
+# Compiler/linker flags (optimized, with debug info kept out of the libs)
+CFLAGS      := -O2 -fPIC $(CROSSFLAGS) -DANDROID --sysroot=$(TOOLCHAIN)/sysroot -I$(INCDIR)
+LDFLAGS     := -L$(LIBDIR) -lm -lz $(PAGE_LDFLAGS)
 CLANG_FLAGS := -target $(TARGET) --gcc-toolchain $(TOOLCHAIN)
 
 # CMake arguments
@@ -89,11 +125,11 @@ CMAKE_ARGS := \
 	-DANDROID_PLATFORM=$(API) \
 	-DANDROID_ABI=$(ABI) \
 	-DCMAKE_ANDROID_ARCH_ABI=$(ABI) \
-	-DCMAKE_ANDROID_STL_TYPE=c++_shared \
+	-DANDROID_STL=c++_static \
 	-DCMAKE_INSTALL_PREFIX="$(BUILD_PREFIX)" \
 	-DCMAKE_PREFIX_PATH="$(BUILD_PREFIX)" \
-	-DCMAKE_BUILD_TYPE=RelWithDebInfo \
-	-DCMAKE_C_FLAGS="$(CFLAGS)" \
+	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_SHARED_LINKER_FLAGS="$(PAGE_LDFLAGS)" \
 	-G "Unix Makefiles"
 
 # Autoconf environment variables
@@ -106,6 +142,11 @@ CONFIGURE_ENV := \
 # Autoconf arguments
 CONFIGURE_ARGS := --host=$(HOST) --prefix="$(BUILD_PREFIX)"
 
+# OpenSSL's Configure looks for the NDK through these variables
+export ANDROID_NDK_ROOT := $(NDK)
+export ANDROID_NDK_HOME := $(NDK)
+export PATH := $(TOOLCHAIN)/bin:$(PATH)
+
 # Only Android 8.0 Oreo and higher can have some POSIX functions like:
 # getpwent(), setpwent(), endpwent(), nl_langinfo(), and nl_langinfo_l()
 ifeq ($(shell test $(API) -ge 26; echo $$?), 1)
@@ -113,14 +154,23 @@ ifeq ($(shell test $(API) -ge 26; echo $$?), 1)
 endif
 
 # OpenAL CMake arguments to build
+# OpenSL ES is the backend available on every Android version we support
+# (AAudio/Oboe needs Android 8+, so it is left disabled).
 OPENAL_CONFIGURE_ARGS := \
 	-DALSOFT_REQUIRE_OPENSL=ON \
+	-DALSOFT_BACKEND_OBOE=OFF \
 	-DALSOFT_EXAMPLES=OFF \
-	-DALSOFT_UTILS=OFF
+	-DALSOFT_UTILS=OFF \
+	-DALSOFT_INSTALL_CONFIG=OFF \
+	-DALSOFT_INSTALL_HRTF_DATA=OFF \
+	-DALSOFT_INSTALL_AMBDEC_PRESETS=OFF \
+	-DALSOFT_INSTALL_EXAMPLES=OFF \
+	-DALSOFT_INSTALL_UTILS=OFF
 
 # Ruby configure arguments to build
 RUBY_CONFIGURE_ARGS := \
 	--prefix="$(RUBY_PREFIX)" \
+	--with-openssl-dir="$(RUBY_PREFIX)" \
 	--enable-shared \
 	--enable-static \
 	--enable-install-static-library \
@@ -146,7 +196,7 @@ $(LIBDIR)/libcpufeatures.a: $(LIBDIR)/cpu-features.o
 	$(AR) rc $(LIBDIR)/libcpufeatures.a $(LIBDIR)/cpu-features.o
 
 $(LIBDIR)/cpu-features.o:
-	$(CC) -c $(NDK)/sources/android/cpufeatures/cpu-features.c -o $(LIBDIR)/cpu-features.o -Wall -Wextra -Werror
+	$(CC) $(CFLAGS) -c $(NDK)/sources/android/cpufeatures/cpu-features.c -o $(LIBDIR)/cpu-features.o -Wall -Wextra
 
 # -------------------- Pixman --------------------
 pixman: init cpufeatures $(LIBDIR)/libpixman-1.a
@@ -156,9 +206,11 @@ $(LIBDIR)/libpixman-1.a: pixman/Makefile
 
 pixman/Makefile: pixman/configure
 	cd pixman; $(CONFIGURE_ENV) \
-	CFLAGS="$(CFLAGS) -fno-integrated-as -I$(NDK)/sources/android/cpufeatures" \
+	CFLAGS="$(CFLAGS) -I$(NDK)/sources/android/cpufeatures" \
 	LDFLAGS="$(LDFLAGS) -lcpufeatures" \
-	./configure $(CONFIGURE_ARGS) --enable-static=true --enable-shared=false
+	./configure $(CONFIGURE_ARGS) --enable-static=true --enable-shared=false \
+	--disable-arm-iwmmxt --disable-arm-iwmmxt2 --disable-gtk --disable-libpng \
+	$(PIXMAN_ASM_ARGS)
 
 pixman/configure: pixman/configure.ac
 	cd pixman; autoreconf -i
@@ -189,18 +241,20 @@ $(LIBDIR)/libssl.a: openssl/Makefile
 	cd openssl; make -j$(NPROC); make install_sw
 
 openssl/Makefile: openssl/Configure
-	cd openssl; CFLAGS="-Wno-macro-redefined" ./Configure $(OPENSSL_TARGET) \
-	no-shared -D__ANDROID_API__=$(API) \
-	--prefix="$(BUILD_PREFIX)" --openssldir="$(BUILD_PREFIX)"
+	cd openssl; CFLAGS="-Wno-macro-redefined -O2 -fPIC" ./Configure $(OPENSSL_TARGET) \
+	no-shared no-tests no-docs no-apps -D__ANDROID_API__=$(API) \
+	--prefix="$(BUILD_PREFIX)" --libdir=lib --openssldir="$(BUILD_PREFIX)"
 
 # -------------------- Ruby --------------------
-ruby: init openssl $(LIBDIR)/libruby.so.3.1.0
+ruby: init openssl $(LIBDIR)/libruby.so
 
-$(LIBDIR)/libruby.so.3.1.0: ruby/Makefile
-	cd ruby; make -j$(NPROC); make install
+# LIBRUBY_SONAME: Android only packages "libruby.so", so the SONAME must not
+# carry a version suffix (Ruby would use libruby.so.3.1).
+$(LIBDIR)/libruby.so: ruby/Makefile
+	cd ruby; make -j$(NPROC) LIBRUBY_SONAME=libruby.so; make install LIBRUBY_SONAME=libruby.so
 
 ruby/Makefile: ruby/configure
-	cd ruby; DLDFLAGS="-Wl,-soname,libruby.so" \
+	cd ruby; DLDFLAGS="-Wl,-soname,libruby.so $(PAGE_LDFLAGS)" LIBS="-latomic" \
 	$(CONFIGURE) $(RUBY_CONFIGURE_ARGS)
 
 ruby/configure: ruby/configure.ac

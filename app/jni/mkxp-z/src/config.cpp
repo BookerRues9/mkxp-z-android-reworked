@@ -126,6 +126,7 @@ json::value readConfFile(const char *path) {
 Config::Config() {}
 
 void Config::read(int argc, char *argv[]) {
+    std::string launcherConfPath;
     auto optsJ = json::object({
         {"rgssVersion", 0},
         {"debugMode", false},
@@ -207,6 +208,12 @@ try { exp } catch (...) {}
             editor.battleTest = true;
         
         for (int i = 1; i < argc; i++) {
+            // Extra configuration file passed by a launcher (Android):
+            // --conf=/path/to/launcher.json
+            if (!strncmp(argv[i], "--conf=", 7)) {
+                launcherConfPath = std::string(argv[i] + 7);
+                continue;
+            }
             if (strcmp(argv[i], "debug"))
                 launchArgs.push_back(argv[i]);
         }
@@ -215,6 +222,19 @@ try { exp } catch (...) {}
     json::value baseConf = readConfFile(CONF_FILE);
     copyObject(optsJ, baseConf);
     copyObject(opts["bindingNames"], baseConf.as_object()["bindingNames"], "bindingNames .");
+    
+    // The launcher config is merged over the game's mkxp.json, but its
+    // preload scripts are run *before* the game's own preload scripts.
+    std::vector<std::string> launcherPreloads;
+    if (!launcherConfPath.empty()) {
+        json::value launcherConf = readConfFile(launcherConfPath.c_str());
+        auto &lc = launcherConf.as_object();
+        if (lc.find("preloadScript") != lc.end()) {
+            fillStringVec(lc["preloadScript"], launcherPreloads);
+            lc.erase("preloadScript");
+        }
+        copyObject(optsJ, launcherConf);
+    }
     
 #define SET_OPT_CUSTOMKEY(var, key, type) GUARD(var = opts[#key].as_##type();)
 #define SET_OPT(var, type) SET_OPT_CUSTOMKEY(var, var, type)
@@ -234,6 +254,8 @@ try { exp } catch (...) {}
     SET_OPT(rgssVersion, integer);
     SET_OPT(defScreenW, integer);
     SET_OPT(defScreenH, integer);
+    SET_STRINGOPT(gameScriptsOverride, gameScripts);
+    SET_STRINGOPT(gameTitleOverride, gameTitle);
     
     // Take a break real quick and witch to set game folder and read the game's ini
     if (!gameFolder.empty() && !mkxp_fs::setCurrentDirectory(gameFolder.c_str())) {
@@ -279,6 +301,7 @@ try { exp } catch (...) {}
     SET_STRINGOPT(customScript, customScript);
     SET_OPT(useScriptNames, boolean);
     
+    preloadScripts = launcherPreloads;
     fillStringVec(opts["preloadScript"], preloadScripts);
     fillStringVec(opts["RTP"], rtps);
     fillStringVec(opts["fontSub"], fontSubs);
@@ -302,7 +325,7 @@ try { exp } catch (...) {}
     // Determine whether to open a console window on... Windows
     winConsole = getEnvironmentBool("MKXPZ_WINDOWS_CONSOLE", editor.debug);
     
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(MKXPZ_IOS)
     // Determine whether to use the Metal renderer on macOS
     // Environment variable takes priority over the json setting
     preferMetalRenderer = isMetalSupported() && getEnvironmentBool("MKXPZ_MACOS_METAL", preferMetalRenderer);
@@ -362,6 +385,12 @@ void Config::readGameINI() {
     }
     else
         Debug() << "Could not read" << iniFileName;
+    
+    if (!gameScriptsOverride.empty())
+        game.scripts = gameScriptsOverride;
+    
+    if (!gameTitleOverride.empty())
+        game.title = gameTitleOverride;
     
     try {
         game.title = Encoding::convertString(game.title);

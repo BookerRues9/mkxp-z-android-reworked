@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=mkxp-z
+Comment=RPG Maker XP/VX/VX Ace player
+Exec=mkxp-z.sh
+Icon=share/icons/hicolor/256x256/apps/mkxp-z.png
+Terminal=false
+Type=Application
+X-Lomiri-Touch=true

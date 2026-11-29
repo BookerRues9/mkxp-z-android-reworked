@@ -107,16 +107,42 @@ public class Gamepad
     private void setGamepadButtonKey(GamepadButton gpadBtn, Integer keycode)
     {
         // Prepare label for gamepad button
-        String btnLabel = KeyEvent.keyCodeToString(keycode)
-            .replace("KEYCODE_", "")
-            .replace("_LEFT", "")
-            .replace("_RIGHT", "");
+        String btnLabel = mGamepadConfig.labels.get(keycode);
+        if (btnLabel == null)
+            btnLabel = KeyEvent.keyCodeToString(keycode)
+                .replace("KEYCODE_", "")
+                .replace("_LEFT", "")
+                .replace("_RIGHT", "");
 
         // Set gamepad button
         gpadBtn.setForegroundText(btnLabel);
         gpadBtn.setKey(keycode);
         gpadBtn.setOnKeyDownListener(key -> mOnKeyDownListener.onKeyDown(key));
         gpadBtn.setOnKeyUpListener(key -> mOnKeyUpListener.onKeyUp(key));
+    }
+
+    /** Fully shows/hides the gamepad (hidden views do not take touches). */
+    public void setVisible(boolean visible)
+    {
+        if (mGamepadLayout != null) {
+            mGamepadLayout.clearAnimation();
+            mGamepadLayout.setVisibility(visible ? android.view.View.VISIBLE : android.view.View.GONE);
+        }
+    }
+
+    /** Hides a group of buttons (e.g. R.id.buttons_mod_layout) a game does not use. */
+    public void setGroupVisible(int id, boolean visible)
+    {
+        if (mGamepadLayout == null)
+            return;
+        android.view.View v = mGamepadLayout.findViewById(id);
+        if (v != null)
+            v.setVisibility(visible ? android.view.View.VISIBLE : android.view.View.GONE);
+    }
+
+    public boolean isVisible()
+    {
+        return mGamepadLayout != null && mGamepadLayout.getVisibility() == android.view.View.VISIBLE;
     }
 
     public void showView()

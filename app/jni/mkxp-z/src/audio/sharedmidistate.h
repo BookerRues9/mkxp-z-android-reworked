@@ -58,13 +58,15 @@ struct SharedMidiState
 		if (!inited || !HAVE_FLUID)
 			return;
 
-		fluid.delete_settings(flSettings);
-
+		/* Synths first: they still use the settings (deleting the settings
+		 * first crashes libfluidsynth 2.x at exit) */
 		for (size_t i = 0; i < synths.size(); ++i)
 		{
 			assert(!synths[i].inUse);
 			fluid.delete_synth(synths[i].synth);
 		}
+
+		fluid.delete_settings(flSettings);
 	}
 
 	void initIfNeeded(const Config &conf)

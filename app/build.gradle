@@ -2,53 +2,101 @@ plugins {
     id 'com.android.application'
 }
 
+// ABIs to build/package. Override with -PmkxpAbis=arm64-v8a,x86_64
+def mkxpAbis = (project.findProperty('mkxpAbis') ?: 'armeabi-v7a,arm64-v8a,x86,x86_64')
+        .toString().split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+
 android {
-    namespace 'com.hatkid.mkxpz'
-    compileSdk 33
+    namespace = 'com.hatkid.mkxpz'
+
+    // Android 17 (API 37)
+    compileSdk = 37
+
+    // NDK r25c is the newest NDK that still targets Android 4.4 (API 19).
+    // 16 KB page alignment is forced through linker flags (see jni/Application.mk).
+    ndkVersion = '25.2.9519653'
 
     defaultConfig {
-        applicationId "com.hatkid.mkxpz"
-        minSdk 23
-        targetSdk 33
-        versionCode 11
-        versionName "0.1.1"
-        archivesBaseName = "mkxp-z-$versionName"
-        ndk.debugSymbolLevel = 'FULL'
+        applicationId = 'com.hatkid.mkxpz'
+        // Android 4.4 KitKat (32-bit ABIs). 64-bit ABIs need Android 5.0+.
+        minSdk = 19
+        targetSdk = 37
+        versionCode = 30
+        versionName = '0.3.0'
+
+        externalNativeBuild {
+            ndkBuild {
+                arguments '-j' + Runtime.runtime.availableProcessors()
+            }
+        }
+    }
+
+    // Fixed debug-grade key so every CI build has the same signature and
+    // updates install over the previous version (no uninstall needed).
+    // Standard Android debug credentials, not a secret. For Play Store use a
+    // private upload key (KEYSTORE_BASE64 secret in the workflow).
+    signingConfigs {
+        debug {
+            storeFile = file('mkxpz-debug.jks')
+            storePassword = 'android'
+            keyAlias = 'androiddebugkey'
+            keyPassword = 'android'
+        }
     }
 
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            minifyEnabled = false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Sign with the debug key when no release key is configured, so
+            // the APK produced by CI can be installed directly.
+            signingConfig = signingConfigs.debug
         }
 
         debug {
-            debuggable true
-            jniDebuggable true
+            debuggable = true
+            jniDebuggable = true
+            applicationIdSuffix = '.debug'
+            versionNameSuffix = '-debug'
         }
     }
 
     splits {
         abi {
-            enable true
+            enable = true
             reset()
-            // You can build also 'x86' and 'x86_64' if you want (useful for AVD debugging)
-            include 'arm64-v8a', 'armeabi-v7a'
-            universalApk true
+            include(*mkxpAbis)
+            universalApk = true
         }
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            // Compressed + extracted at install time: smallest APK and works
+            // on every Android version. (16 KB alignment is in the ELF files.)
+            useLegacyPackaging = true
+        }
+    }
+
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
     }
 
     externalNativeBuild {
         ndkBuild {
-            path "jni/Android.mk"
+            path = file('jni/Android.mk')
         }
     }
-    ndkVersion '23.2.8568313'
+}
+
+base {
+    archivesName = "mkxp-z-${android.defaultConfig.versionName}"
 }
 
 dependencies {

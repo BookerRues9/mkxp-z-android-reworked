@@ -28,6 +28,7 @@
 class Bitmap;
 struct Color;
 struct Tone;
+struct Rect;
 
 struct PlanePrivate;
 
@@ -46,6 +47,7 @@ public:
 	DECL_ATTR( BlendType, int     )
 	DECL_ATTR( Color,     Color&  )
 	DECL_ATTR( Tone,      Tone&   )
+	DECL_ATTR( SrcRect,   Rect&   )
 
 	void initDynAttribs();
 

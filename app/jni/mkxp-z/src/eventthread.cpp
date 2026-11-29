@@ -21,6 +21,10 @@
 
 #include "eventthread.h"
 
+#ifdef MKXPZ_PORTABLE
+#include "portable/touchoverlay.h"
+#endif
+
 #include <SDL_events.h>
 #include <SDL_messagebox.h>
 #include <SDL_timer.h>
@@ -48,7 +52,7 @@
 #include "al-util.h"
 #include "debugwriter.h"
 
-#ifndef __APPLE__
+#if !defined(__APPLE__) || defined(MKXPZ_IOS)
 #include "util/string-util.h"
 #endif
 
@@ -145,7 +149,7 @@ void EventThread::process(RGSSThreadData &rtData)
 	initALCFunctions(rtData.alcDev);
 
 	// XXX this function breaks input focus on OSX
-#ifndef __APPLE__
+#if !defined(__APPLE__) || defined(MKXPZ_IOS)
 	SDL_SetEventFilter(eventFilter, &rtData);
 #endif
 
@@ -219,6 +223,15 @@ void EventThread::process(RGSSThreadData &rtData)
 				sMenu = 0;
 				updateCursorState(cursorInWindow && windowFocused, gameScreen);
 			}
+			continue;
+		}
+#endif
+
+#ifdef MKXPZ_PORTABLE
+		// On-screen touch controls take the fingers on their buttons
+		if (TouchOverlay::handleEvent(event, win, keyStates)) {
+			if (event.type == SDL_FINGERUP)
+				memset(&touchState.fingers[event.tfinger.fingerId % MAX_FINGERS], 0, sizeof(touchState.fingers[0]));
 			continue;
 		}
 #endif
@@ -433,6 +446,7 @@ void EventThread::process(RGSSThreadData &rtData)
 			case SDL_MOUSEWHEEL:
 				// Only consider vertical scrolling for now
 				SDL_AtomicAdd(&verticalScrollDistance, event.wheel.y);
+				break;
 
 			case SDL_FINGERDOWN:
 				i = event.tfinger.fingerId;
@@ -502,7 +516,7 @@ void EventThread::process(RGSSThreadData &rtData)
 
 					case REQUEST_MESSAGEBOX:
 					{
-#ifndef __APPLE__
+#if !defined(__APPLE__) || defined(MKXPZ_IOS)
 						// Try to format the message with additional newlines
 						std::string message = copyWithNewlines((const char *) event.user.data1, 70);
 						SDL_ShowSimpleMessageBox(

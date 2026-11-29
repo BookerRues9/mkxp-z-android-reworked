@@ -1,0 +1,81 @@
+name: Linux + Ubuntu Touch
+
+# Linux .deb / .tar.gz (Debian, Ubuntu, Mobian, Droidian) and the Ubuntu Touch .click.
+# Also called by portable.yml (releases) and update-deps.yml (dependency updates).
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - 'app/jni/mkxp-z/**'
+      - 'app/src/main/assets/**'
+      - 'platforms/CMakeLists.txt'
+      - 'platforms/cmake/**'
+      - 'platforms/ruby-ext.py'
+      - 'deps.json'
+      - 'platforms/linux/**'
+      - 'platforms/ubuntu-touch/**'
+      - '.github/workflows/linux.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  debian:
+    name: Linux ${{ matrix.arch }} (.deb, .click, .tar.gz)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/cache@v4
+        with:
+          path: build/linux/deps
+          key: linux-bookworm-deps-${{ matrix.arch }}-${{ hashFiles('deps.json', 'platforms/linux/build.sh', 'platforms/ruby-ext.py') }}
+      - uses: actions/cache@v4
+        with:
+          path: build/linux/ruby-stage
+          key: linux-bookworm-ruby-${{ matrix.arch }}-${{ hashFiles('deps.json', 'platforms/linux/build.sh', 'platforms/ruby-ext.py') }}
+      # Built on Debian 12 so the package also runs on older systems
+      # (glibc 2.36: Debian 12+, Ubuntu 22.10+, Mobian, Droidian, Ubuntu Touch 24.04)
+      - name: Build (debian:bookworm container)
+        run: |
+          docker run --rm -v "$PWD":/src -w /src debian:bookworm bash -c '
+            set -e
+            apt-get update
+            apt-get install -y --no-install-recommends build-essential cmake git ca-certificates \
+              pkg-config autoconf automake libtool bison ruby python3 dpkg-dev file \
+              libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libopenal-dev libphysfs-dev \
+              libpixman-1-dev libvorbis-dev libogg-dev libtheora-dev libuchardet-dev libssl-dev \
+              zlib1g-dev libyaml-dev libcrypt-dev
+            git config --global --add safe.directory "*"
+            platforms/linux/build.sh --package deb
+            platforms/ubuntu-touch/build-click.sh'
+      - name: Give the files back to the runner user
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" .
+      - name: Smoke test (install the .deb, start, show the game list, quit)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb ./dist/mkxp-z_*.deb
+          export SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null HOME=$RUNNER_TEMP
+          timeout 15 xvfb-run -a mkxp-z || [ $? = 124 ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: dist/*

@@ -2,6 +2,9 @@ package com.hatkid.mkxpz.gamepad;
 
 import android.view.KeyEvent;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class GamepadConfig
 {
     /** In-screen gamepad settings **/
@@ -14,6 +17,9 @@ public class GamepadConfig
 
     // Whether use diagonal (8-way) movement on D-Pad (default: false)
     public Boolean diagonalMovement = false;
+
+    /** Optional custom labels (keycode -> text), e.g. "OK" for C in OneShot */
+    public final Map<Integer, String> labels = new HashMap<>();
 
     /** Key bindings for each RGSS input **/
     public final Integer keycodeA = KeyEvent.KEYCODE_Z;

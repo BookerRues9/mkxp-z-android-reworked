@@ -114,5 +114,6 @@ LOCAL_SHARED_LIBRARIES := SDL2 SDL2_ttf SDL2_image SDL2_sound openal ruby
 LOCAL_STATIC_LIBRARIES := libogg libvorbis libtheora physfs pixman uchardet libiconv openssl
 
 LOCAL_LDLIBS := -lz -llog -ldl -lm -lOpenSLES
+LOCAL_LDFLAGS := -latomic
 
 include $(BUILD_SHARED_LIBRARY)

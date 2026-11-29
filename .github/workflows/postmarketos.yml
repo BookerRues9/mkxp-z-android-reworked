@@ -1,0 +1,56 @@
+name: postmarketOS
+
+# postmarketOS / Alpine .apk.
+# Also called by portable.yml (releases) and update-deps.yml (dependency updates).
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - 'app/jni/mkxp-z/**'
+      - 'app/src/main/assets/**'
+      - 'platforms/CMakeLists.txt'
+      - 'platforms/cmake/**'
+      - 'platforms/ruby-ext.py'
+      - 'deps.json'
+      - 'platforms/linux/**'
+      - 'platforms/postmarketos/**'
+      - '.github/workflows/postmarketos.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  alpine:
+    name: postmarketOS ${{ matrix.arch }} (.apk)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Build (alpine:edge container)
+        run: |
+          docker run --rm -v "$PWD":/src -w /src alpine:edge \
+            sh -c 'apk add --no-cache git bash && sh platforms/postmarketos/build-apk.sh'
+      - name: Give the files back to the runner user
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: postmarketos-${{ matrix.arch }}
+          path: dist/*.apk

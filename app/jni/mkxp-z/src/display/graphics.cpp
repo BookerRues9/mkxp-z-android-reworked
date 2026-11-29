@@ -21,6 +21,10 @@
 
 #include "graphics.h"
 
+#ifdef MKXPZ_PORTABLE
+#include "portable/touchoverlay.h"
+#endif
+
 #include "alstream.h"
 #include "audio.h"
 #include "binding.h"
@@ -987,6 +991,9 @@ struct GraphicsPrivate {
     }
     
     void swapGLBuffer() {
+#ifdef MKXPZ_PORTABLE
+        TouchOverlay::draw(winSize.x, winSize.y);
+#endif
         fpsLimiter.delay();
         SDL_GL_SwapWindow(threadData->window);
         

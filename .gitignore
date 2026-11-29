@@ -18,3 +18,9 @@ captures/
 .AppleDouble
 .LSOverride
 Thumbs.db
+
+# CI / local build outputs
+native/
+dist/
+*.keystore
+app/jni/mkxp-z/xxd/

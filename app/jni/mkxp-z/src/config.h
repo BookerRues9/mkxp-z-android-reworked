@@ -93,6 +93,12 @@ struct Config {
     bool useScriptNames;
     
     std::string customScript;
+
+    /* Overrides for games shipped without a usable Game.ini
+     * (e.g. OneShot, whose scripts live in Data/xScripts.rxdata).
+     * Set from mkxp.json / the Android launcher config. */
+    std::string gameScriptsOverride;
+    std::string gameTitleOverride;
     
     std::vector<std::string> launchArgs;
     std::vector<std::string> preloadScripts;

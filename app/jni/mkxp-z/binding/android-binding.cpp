@@ -1,7 +1,161 @@
 #include "binding-util.h"
+#include "sharedstate.h"
+#include "eventthread.h"
 
 #include <SDL.h>
 #include <jni.h>
+#include <zlib.h>
+#include <ruby/thread.h>
+
+#include <atomic>
+#include <string>
+#include <vector>
+
+/* ------------------------------------------------------------------------
+ * Java <-> Ruby bridge
+ *
+ * Android.bridge(cmd, arg) -> String
+ *   Calls the static Java method MainActivity.bridge(String, byte[]) -> byte[]
+ *   with the Ruby GVL released, so blocking calls (dialogs, text input)
+ *   never freeze other Ruby threads (OneShot calls msgbox from a Thread
+ *   while the main thread keeps calling Graphics.update).
+ * ---------------------------------------------------------------------- */
+
+static std::atomic<bool> g_quitRequested(false);
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_hatkid_mkxpz_MainActivity_nativeRequestQuit(JNIEnv *, jclass)
+{
+	g_quitRequested = true;
+}
+
+struct BridgeCall
+{
+	std::string cmd;
+	std::string arg;
+	std::string result;
+};
+
+static void *bridgeCallNoGVL(void *data)
+{
+	BridgeCall *call = static_cast<BridgeCall *>(data);
+
+	JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+	if (!env)
+		return 0;
+
+	jobject activity = (jobject)SDL_AndroidGetActivity();
+	if (!activity)
+		return 0;
+
+	jclass cls = env->GetObjectClass(activity);
+	jmethodID mID = env->GetStaticMethodID(cls, "bridge", "(Ljava/lang/String;[B)[B");
+
+	if (mID) {
+		jstring jcmd = env->NewStringUTF(call->cmd.c_str());
+		jbyteArray jarg = env->NewByteArray((jsize)call->arg.size());
+		if (!call->arg.empty())
+			env->SetByteArrayRegion(jarg, 0, (jsize)call->arg.size(),
+			                        reinterpret_cast<const jbyte *>(call->arg.data()));
+
+		jbyteArray jres = (jbyteArray)env->CallStaticObjectMethod(cls, mID, jcmd, jarg);
+
+		if (env->ExceptionCheck()) {
+			env->ExceptionDescribe();
+			env->ExceptionClear();
+			jres = 0;
+		}
+
+		if (jres) {
+			jsize len = env->GetArrayLength(jres);
+			if (len > 0) {
+				call->result.resize((size_t)len);
+				env->GetByteArrayRegion(jres, 0, len, reinterpret_cast<jbyte *>(&call->result[0]));
+			}
+			env->DeleteLocalRef(jres);
+		}
+
+		env->DeleteLocalRef(jarg);
+		env->DeleteLocalRef(jcmd);
+	} else if (env->ExceptionCheck()) {
+		env->ExceptionClear();
+	}
+
+	env->DeleteLocalRef(cls);
+	env->DeleteLocalRef(activity);
+
+	return 0;
+}
+
+RB_METHOD(androidBridge)
+{
+	RB_UNUSED_PARAM;
+
+	VALUE cmd, arg = Qnil;
+	rb_scan_args(argc, argv, "11", &cmd, &arg);
+
+	BridgeCall call;
+	cmd = rb_obj_as_string(cmd);
+	call.cmd = std::string(RSTRING_PTR(cmd), RSTRING_LEN(cmd));
+	if (!NIL_P(arg)) {
+		arg = rb_obj_as_string(arg);
+		call.arg = std::string(RSTRING_PTR(arg), RSTRING_LEN(arg));
+	}
+
+	rb_thread_call_without_gvl(bridgeCallNoGVL, &call, NULL, NULL);
+
+	return rb_utf8_str_new(call.result.data(), (long)call.result.size());
+}
+
+/* Android.crc32(str) -> Integer (same value as Zlib.crc32) */
+RB_METHOD(androidCrc32)
+{
+	RB_UNUSED_PARAM;
+
+	VALUE str;
+	rb_scan_args(argc, argv, "1", &str);
+	str = rb_obj_as_string(str);
+
+	uLong crc = crc32(0L, Z_NULL, 0);
+	crc = crc32(crc, reinterpret_cast<const Bytef *>(RSTRING_PTR(str)), (uInt)RSTRING_LEN(str));
+
+	return ULONG2NUM((unsigned long)crc);
+}
+
+/* Android.quit_requested? -> true once after the player picked
+ * "Quit" in the Android in-game menu (consumes the request). */
+RB_METHOD(androidQuitRequested)
+{
+	RB_UNUSED_PARAM;
+
+	return rb_bool_new(g_quitRequested.exchange(false));
+}
+
+/* Android.touches -> [[x, y], ...] fingers currently on the screen,
+ * converted to game (Graphics) coordinates. */
+RB_METHOD(androidTouches)
+{
+	RB_UNUSED_PARAM;
+
+	VALUE ary = rb_ary_new();
+	RGSSThreadData &rtData = shState->rtData();
+
+	for (int i = 0; i < MAX_FINGERS; i++) {
+		const EventThread::FingerState &f = EventThread::touchState.fingers[i];
+		if (!f.down)
+			continue;
+
+		int x = (int)((f.x - rtData.screenOffset.x) * rtData.sizeResoRatio.x);
+		int y = (int)((f.y - rtData.screenOffset.y) * rtData.sizeResoRatio.y);
+
+		VALUE pt = rb_ary_new2(2);
+		rb_ary_push(pt, INT2NUM(x));
+		rb_ary_push(pt, INT2NUM(y));
+		rb_ary_push(ary, pt);
+	}
+
+	return ary;
+}
 
 RB_METHOD(androidDeviceInfo)
 {
@@ -152,8 +306,19 @@ RB_METHOD(androidInMultiWindow)
 	return rb_bool_new(winMode);
 }
 
+static VALUE androidRequireZlib(VALUE)
+{
+	return rb_require("zlib");
+}
+
 void androidBindingInit()
 {
+	/* RGSS has Zlib built in (linked into libruby as a static extension) */
+	int zstate = 0;
+	rb_protect(androidRequireZlib, Qnil, &zstate);
+	if (zstate)
+		rb_set_errinfo(Qnil);
+
 	VALUE module = rb_define_module("Android");
 
 	// Android version/device info
@@ -171,4 +336,10 @@ void androidBindingInit()
 
 	// Multi-window (Android 7.0+)
 	_rb_define_module_function(module, "in_multiwindow?", androidInMultiWindow);
+
+	// Generic Java bridge (used by the OneShot compatibility layer)
+	_rb_define_module_function(module, "bridge", androidBridge);
+	_rb_define_module_function(module, "crc32", androidCrc32);
+	_rb_define_module_function(module, "quit_requested?", androidQuitRequested);
+	_rb_define_module_function(module, "touches", androidTouches);
 }

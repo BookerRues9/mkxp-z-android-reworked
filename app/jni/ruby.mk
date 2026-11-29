@@ -5,23 +5,13 @@ include $(CLEAR_VARS)
 
 LOCAL_MODULE := ruby
 
-LOCAL_C_INCLUDES := $(LOCAL_BUILD_PATH)/include/ruby-3.1.0
+# Ruby installs its config.h in an arch specific folder whose name depends on
+# the host triple (e.g. aarch64-linux-android-android), so find it.
+RUBY_INC := $(LOCAL_BUILD_PATH)/include/ruby-3.1.0
+RUBY_ARCH_INC := $(firstword $(wildcard $(RUBY_INC)/*-android*))
 
-LOCAL_EXPORT_C_INCLUDES := $(LOCAL_BUILD_PATH)/include/ruby-3.1.0
-
-ifeq ($(TARGET_ARCH_ABI), armeabi-v7a)
-	LOCAL_C_INCLUDES += $(LOCAL_BUILD_PATH)/include/ruby-3.1.0/armv7a-linux-androideabi-android
-	LOCAL_EXPORT_C_INCLUDES += $(LOCAL_BUILD_PATH)/include/ruby-3.1.0/armv7a-linux-androideabi-android
-else ifeq ($(TARGET_ARCH_ABI), arm64-v8a)
-	LOCAL_C_INCLUDES += $(LOCAL_BUILD_PATH)/include/ruby-3.1.0/aarch64-linux-android-android
-	LOCAL_EXPORT_C_INCLUDES += $(LOCAL_BUILD_PATH)/include/ruby-3.1.0/aarch64-linux-android-android
-else ifeq ($(TARGET_ARCH_ABI), x86)
-	LOCAL_C_INCLUDES += $(LOCAL_BUILD_PATH)/include/ruby-3.1.0/i686-linux-android-android
-	LOCAL_EXPORT_C_INCLUDES += $(LOCAL_BUILD_PATH)/include/ruby-3.1.0/i686-linux-android-android
-else ifeq ($(TARGET_ARCH_ABI), x86_64)
-	LOCAL_C_INCLUDES += $(LOCAL_BUILD_PATH)/include/ruby-3.1.0/x86_64-linux-android-android
-	LOCAL_EXPORT_C_INCLUDES += $(LOCAL_BUILD_PATH)/include/ruby-3.1.0/x86_64-linux-android-android
-endif
+LOCAL_C_INCLUDES := $(RUBY_INC) $(RUBY_ARCH_INC)
+LOCAL_EXPORT_C_INCLUDES := $(RUBY_INC) $(RUBY_ARCH_INC)
 
 LOCAL_SRC_FILES := $(LOCAL_BUILD_PATH)/lib/libruby.so
 

@@ -50,6 +50,9 @@ struct PlanePrivate
 	BlendType blendType;
 	Color *color;
 	Tone *tone;
+	/* OneShot (mkxp-oneshot) extension: part of the bitmap that is tiled,
+	 * used for animated panoramas */
+	Rect *srcRect;
 
 	int ox, oy;
 	float zoomX, zoomY;
@@ -63,6 +66,7 @@ struct PlanePrivate
 	EtcTemps tmp;
 
 	sigslot::connection prepareCon;
+	sigslot::connection srcRectCon;
 
 	PlanePrivate()
 	    : bitmap(0),
@@ -70,6 +74,7 @@ struct PlanePrivate
 	      blendType(BlendNormal),
 	      color(&tmp.color),
 	      tone(&tmp.tone),
+	      srcRect(&tmp.rect),
 	      ox(0), oy(0),
 	      zoomX(1), zoomY(1),
 	      quadSourceDirty(false)
@@ -78,16 +83,33 @@ struct PlanePrivate
 		        (&PlanePrivate::prepare, this);
 
 		qArray.resize(1);
+		updateSrcRectCon();
 	}
 
 	~PlanePrivate()
 	{
 		prepareCon.disconnect();
+		srcRectCon.disconnect();
+	}
+
+	void onSrcRectChange()
+	{
+		quadSourceDirty = true;
+	}
+
+	void updateSrcRectCon()
+	{
+		srcRectCon.disconnect();
+		srcRectCon = srcRect->valueChanged.connect
+		        (&PlanePrivate::onSrcRectChange, this);
 	}
 
 	void updateQuadSource()
 	{
-		if (gl.npot_repeat)
+		if (nullOrDisposed(bitmap))
+			return;
+
+		if (gl.npot_repeat && srcRect->toIntRect() == bitmap->rect())
 		{
 			FloatRect srcRect;
 			srcRect.x = (sceneGeo.orig.x + ox) / zoomX;
@@ -101,12 +123,12 @@ struct PlanePrivate
 			return;
 		}
 
-		if (nullOrDisposed(bitmap))
+		if (srcRect->width <= 0 || srcRect->height <= 0)
 			return;
 
-		/* Scaled (zoomed) bitmap dimensions */
-		float sw = bitmap->width()  * zoomX;
-		float sh = bitmap->height() * zoomY;
+		/* Scaled (zoomed) source dimensions */
+		float sw = srcRect->width  * zoomX;
+		float sh = srcRect->height * zoomY;
 
 		/* Plane offset wrapped by scaled bitmap dims */
 		float wox = fwrap(ox, sw);
@@ -120,7 +142,7 @@ struct PlanePrivate
 		size_t tilesX = ceil((vpw - sw + wox) / sw) + 1;
 		size_t tilesY = ceil((vph - sh + woy) / sh) + 1;
 
-		FloatRect tex = bitmap->rect();
+		FloatRect tex = srcRect->toFloatRect();
 
 		qArray.resize(tilesX * tilesY);
 
@@ -164,6 +186,7 @@ DEF_ATTR_RD_SIMPLE(Plane, BlendType, int,     p->blendType)
 DEF_ATTR_SIMPLE(Plane, Opacity,   int,     p->opacity)
 DEF_ATTR_SIMPLE(Plane, Color,     Color&, *p->color)
 DEF_ATTR_SIMPLE(Plane, Tone,      Tone&,  *p->tone)
+DEF_ATTR_SIMPLE(Plane, SrcRect,   Rect&,  *p->srcRect)
 
 Plane::~Plane()
 {
@@ -180,6 +203,9 @@ void Plane::setBitmap(Bitmap *value)
 		return;
 
 	value->ensureNonMega();
+
+	*p->srcRect = value->rect();
+	p->onSrcRectChange();
 }
 
 void Plane::setOX(int value)
@@ -249,6 +275,9 @@ void Plane::initDynAttribs()
 {
 	p->color = new Color;
 	p->tone = new Tone;
+	p->srcRect = new Rect;
+
+	p->updateSrcRectCon();
 }
 
 void Plane::draw()

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Forever alone. -->
+    <color name="bg">#FF121212</color>
+    <color name="bar">#FF1A1A2E</color>
+    <color name="accent">#FFF5C542</color>
 </resources>

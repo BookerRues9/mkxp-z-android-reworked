@@ -88,6 +88,17 @@ void raiseDisposedAccess(VALUE self) {
   rb_raise(getRbData()->exc[RGSS], "disposed %s", buf);
 }
 
+/* Strings may also be given as objects that implement #to_str, like RGSS
+ * accepts (e.g. OneShot's TrString for translated text). */
+static VALUE stringArg(VALUE obj, int argI) {
+  if (RB_TYPE_P(obj, RUBY_T_STRING))
+    return obj;
+  VALUE str = rb_check_string_type(obj);
+  if (NIL_P(str))
+    rb_raise(rb_eTypeError, "Argument %d: Expected string", argI);
+  return str;
+}
+
 int rb_get_args(int argc, VALUE *argv, const char *format, ...) {
   char c;
   VALUE *arg = argv;
@@ -130,10 +141,7 @@ int rb_get_args(int argc, VALUE *argv, const char *format, ...) {
         break;
 
       VALUE *str = va_arg(ap, VALUE *);
-      VALUE tmp = *arg;
-
-      if (!RB_TYPE_P(tmp, RUBY_T_STRING))
-        rb_raise(rb_eTypeError, "Argument %d: Expected string", argI);
+      VALUE tmp = stringArg(*arg++, argI);
 
       *str = tmp;
       ++argI;
@@ -148,10 +156,7 @@ int rb_get_args(int argc, VALUE *argv, const char *format, ...) {
       const char **s = va_arg(ap, const char **);
       int *len = va_arg(ap, int *);
 
-      VALUE tmp = *arg;
-
-      if (!RB_TYPE_P(tmp, RUBY_T_STRING))
-        rb_raise(rb_eTypeError, "Argument %d: Expected string", argI);
+      VALUE tmp = stringArg(*arg++, argI);
 
       *s = RSTRING_PTR(tmp);
       *len = RSTRING_LEN(tmp);
@@ -166,10 +171,7 @@ int rb_get_args(int argc, VALUE *argv, const char *format, ...) {
 
       const char **s = va_arg(ap, const char **);
 
-      VALUE tmp = *arg++;
-
-      if (!RB_TYPE_P(tmp, RUBY_T_STRING))
-        rb_raise(rb_eTypeError, "Argument %d: Expected string", argI);
+      VALUE tmp = stringArg(*arg++, argI);
 
       *s = RSTRING_PTR(tmp);
       ++argI;

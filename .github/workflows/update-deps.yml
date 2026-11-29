@@ -1,0 +1,119 @@
+name: Update dependencies
+
+# Every week: look for newer libraries / SDK / NDK / AGP / Gradle (deps.json),
+# build everything with them and, only if the build passes, open a pull
+# request. Nothing reaches main until the PR is merged.
+#
+# Needs: Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests" turned on.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    name: Look for updates
+    runs-on: ubuntu-24.04
+    outputs:
+      branch: ${{ steps.push.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: List Android SDK packages
+        run: |
+          SDKBIN=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | sort -V | tail -1)
+          yes | "$SDKBIN/sdkmanager" --licenses > /dev/null || true
+          "$SDKBIN/sdkmanager" --list > sdk-list.txt 2>/dev/null || true
+
+      - name: Check and apply new versions
+        run: python3 tools/deps.py check --apply --sdk-list sdk-list.txt --report update-report.md
+
+      - name: Push update branch
+        id: push
+        run: |
+          rm -f sdk-list.txt
+          if git diff --quiet; then
+            echo "Nothing to update"
+            echo "branch=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          BRANCH="deps/update-$(date +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          cp update-report.md /tmp/update-report.md
+          rm -f update-report.md
+          git commit -am "Update dependencies ($(date +%Y-%m-%d))"
+          git push -f origin "$BRANCH"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the report
+        if: steps.push.outputs.branch != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-report
+          path: /tmp/update-report.md
+
+  build:
+    name: Build with the new versions
+    needs: check
+    if: needs.check.outputs.branch != ''
+    uses: ./.github/workflows/android.yml
+    with:
+      ref: ${{ needs.check.outputs.branch }}
+
+  portable:
+    name: Linux and iOS with the new versions
+    needs: check
+    if: needs.check.outputs.branch != ''
+    uses: ./.github/workflows/portable.yml
+    with:
+      ref: ${{ needs.check.outputs.branch }}
+
+  pr:
+    name: Open pull request
+    needs: [check, build, portable]
+    if: needs.check.outputs.branch != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.branch }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: update-report
+      - name: Create or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="${{ needs.check.outputs.branch }}"
+          {
+            echo "Automatic dependency update. The Android, Linux and iOS builds passed with these versions:"
+            echo
+            cat update-report.md
+            echo
+            echo "Before merging: install the APK from this run's artifacts and try a game or two."
+          } > body.md
+          if gh pr view "$BRANCH" > /dev/null 2>&1; then
+            gh pr edit "$BRANCH" --body-file body.md
+          else
+            if ! gh pr create --base main --head "$BRANCH" --title "Update dependencies ($(date +%Y-%m-%d))" --body-file body.md; then
+              # Settings > Actions > General > "Allow GitHub Actions to create and
+              # approve pull requests" is off: leave a one-click link instead.
+              URL="https://github.com/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
+              {
+                echo "### Dependency update ready (build passed)"
+                echo
+                echo "GitHub Actions may not open pull requests in this repo. Open it here: $URL"
+                echo
+                cat update-report.md
+              } >> "$GITHUB_STEP_SUMMARY"
+              echo "::warning title=Open the PR yourself::$URL"
+            fi
+          fi

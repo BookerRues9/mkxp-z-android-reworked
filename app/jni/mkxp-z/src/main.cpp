@@ -68,6 +68,10 @@ extern "C" {
 #include "steamshim_child.h"
 #endif
 
+#ifdef MKXPZ_PORTABLE
+#include "portable/platform.h"
+#endif
+
 #ifdef MKXPZ_BUILD_XCODE
 #include <Availability.h>
 #include "TouchBar.h"
@@ -267,14 +271,10 @@ int main(int argc, char *argv[])
 	jstring strJGamePath = (jstring)env->GetStaticObjectField(cls, fIDGamePath);
 	const char *dataDir = env->GetStringUTFChars(strJGamePath, 0);
 
-	// Request storage permission (before Android 11)
-	if (sdkVersion < 30) {
-		if (!SDL_AndroidRequestPermission("android.permission.WRITE_EXTERNAL_STORAGE")) {
-			showInitError("Failed to get external storage. Please check the app permissions.");
-			SDL_Quit();
-			return 0;
-		}
-	}
+	// Storage permissions are requested by the Java launcher before the game
+	// starts, and only when the game lives on shared (external) storage.
+	// Games copied into the app's private storage (getFilesDir()) need none.
+	(void)sdkVersion;
 
 	// Set and ensure current directory
 	if (!mkxp_fs::directoryExists(dataDir)) {
@@ -289,11 +289,26 @@ int main(int argc, char *argv[])
 	env->ReleaseStringUTFChars(strJGamePath, dataDir);
 	env->DeleteLocalRef(strJGamePath);
 	env->DeleteLocalRef(cls);
+	env->DeleteLocalRef(activity);
+#endif
+
+#ifdef MKXPZ_PORTABLE
+	// No Java launcher here: argv[1], the current folder or the game picker
+	std::string portableGame = Portable::chooseGame(argc, argv);
+	if (portableGame.empty()) {
+		SDL_Quit();
+		return 0;
+	}
+	mkxp_fs::setCurrentDirectory(portableGame.c_str());
 #endif
 
 	// Load configuration
 	Config conf;
 	conf.read(argc, argv);
+
+#ifdef MKXPZ_PORTABLE
+	Portable::applyConfig(conf, portableGame);
+#endif
 
 #if defined(__WIN32__)
 	// Create a debug console in debug mode

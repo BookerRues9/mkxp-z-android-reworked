@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=mkxp-z
+Comment=RPG Maker XP/VX/VX Ace player
+Comment[es]=Reproductor de juegos de RPG Maker XP/VX/VX Ace
+Exec=mkxp-z
+Icon=mkxp-z
+Terminal=false
+Categories=Game;RolePlaying;
+X-Purism-FormFactor=Workstation;Mobile;

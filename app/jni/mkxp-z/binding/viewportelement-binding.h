@@ -56,6 +56,11 @@ RB_METHOD(viewportElementSetViewport)
 
 	if (!NIL_P(viewportObj))
 		viewport = getPrivateDataCheck<Viewport>(viewportObj, ViewportType);
+
+	/* Games like OneShot assign the same viewport every frame: re-linking
+	 * the element into the scene each time costs time for nothing. */
+	if (ve->getViewport() == viewport)
+		return viewportObj;
     
     if (rgssVer == 1) {
         VALUE vp = viewportElementGetViewport<C>(0, 0, self);

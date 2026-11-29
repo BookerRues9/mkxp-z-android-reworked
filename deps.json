@@ -1,0 +1,102 @@
+{
+  "_comment": "Single source of truth for every library, SDK and tool version. Edit here (or let tools/deps.py update it), then run: python3 tools/deps.py sync",
+  "native": {
+    "libogg": {
+      "version": "v1.3.6",
+      "repo": "https://github.com/xiph/ogg",
+      "match": "^v1\\.\\d+\\.\\d+$"
+    },
+    "libvorbis": {
+      "version": "v1.3.7",
+      "repo": "https://github.com/xiph/vorbis",
+      "match": "^v1\\.\\d+\\.\\d+$"
+    },
+    "libtheora": {
+      "version": "v1.1.1",
+      "repo": "https://github.com/xiph/theora",
+      "match": "^v1\\.1\\.\\d+$",
+      "note": "1.2 changed the build; test before allowing"
+    },
+    "libiconv": {
+      "version": "1.18",
+      "url": "https://ftp.gnu.org/pub/gnu/libiconv/",
+      "tarball": "libiconv-{v}.tar.gz",
+      "match": "^1\\.\\d+$"
+    },
+    "uchardet": {
+      "version": "v0.0.8",
+      "repo": "https://gitlab.freedesktop.org/uchardet/uchardet.git",
+      "match": "^v0\\.0\\.\\d+$"
+    },
+    "pixman": {
+      "version": "pixman-0.42.2",
+      "repo": "https://gitlab.freedesktop.org/pixman/pixman.git",
+      "match": "^pixman-0\\.42\\.\\d+$",
+      "note": "0.43+ dropped autotools (Android Makefile uses autotools)"
+    },
+    "physfs": {
+      "version": "release-3.2.0",
+      "repo": "https://github.com/icculus/physfs",
+      "match": "^release-3\\.\\d+\\.\\d+$"
+    },
+    "openal": {
+      "version": "1.24.3",
+      "repo": "https://github.com/kcat/openal-soft",
+      "match": "^1\\.24\\.\\d+$",
+      "note": "1.25 needs C++20 (NDK r26+); allow when minSdk >= 21"
+    },
+    "SDL2": {
+      "version": "release-2.32.10",
+      "repo": "https://github.com/libsdl-org/SDL",
+      "match": "^release-2\\.\\d+\\.\\d+$"
+    },
+    "SDL2_image": {
+      "version": "release-2.8.12",
+      "repo": "https://github.com/libsdl-org/SDL_image",
+      "match": "^release-2\\.\\d+\\.\\d+$"
+    },
+    "SDL2_ttf": {
+      "version": "release-2.24.0",
+      "repo": "https://github.com/libsdl-org/SDL_ttf",
+      "match": "^release-2\\.\\d+\\.\\d+$",
+      "submodules": true
+    },
+    "SDL2_sound": {
+      "version": "v2.0.6",
+      "repo": "https://github.com/icculus/SDL_sound",
+      "match": "^v2\\.\\d+\\.\\d+$"
+    },
+    "openssl": {
+      "version": "openssl-3.5.9",
+      "repo": "https://github.com/openssl/openssl",
+      "match": "^openssl-3\\.5\\.\\d+$",
+      "note": "3.5 is the LTS branch"
+    },
+    "ruby": {
+      "version": "mkxp-z-3.1.7",
+      "repo": "https://github.com/mkxp-z/ruby",
+      "refs": "heads",
+      "match": "^mkxp-z-3\\.1\\.\\d+$",
+      "note": "mkxp-z's patched Ruby"
+    }
+  },
+  "android": {
+    "ndk": {
+      "version": "25.2.9519653",
+      "note": "NDK r25c: newest NDK that still targets Android 4.4 (API 19). Not auto-updated while minSdk is 19."
+    },
+    "minSdk": 19,
+    "compileSdk": 37,
+    "targetSdk": 37,
+    "buildTools": "36.0.0",
+    "agp": "9.5.0",
+    "gradle": "9.9.1",
+    "jdk": "21"
+  },
+  "tools": {
+    "hostRuby": "3.1",
+    "_note": "Ruby used on the build machine to cross-compile Ruby (same minor as native.ruby)",
+    "androidCmdlineTools": "13114758",
+    "_cmdlineNote": "commandlinetools-<os>-<n>_latest.zip from dl.google.com (only used by the Docker/local build)"
+  }
+}

@@ -1,0 +1,4 @@
+{
+    "policy_groups": ["audio", "content_exchange"],
+    "policy_version": 20.04
+}

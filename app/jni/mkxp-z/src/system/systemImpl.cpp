@@ -73,9 +73,30 @@ std::string systemImpl::getUserName()
 	// with Ruby instead, should fix getting it from WinAPI at some point.
 	return std::string("unused");
 #elif defined __ANDROID__
-	// There's no way to get actual user's name in Android,
-	// so return placeholder.
-	return std::string("Android");
+	// Android has no "user name": the Java side returns the name the
+	// player chose in the launcher, or the device name (e.g. "Pixel 9").
+	std::string result("Android");
+	JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject)SDL_AndroidGetActivity();
+	if (env && activity) {
+		jclass cls = env->GetObjectClass(activity);
+		jmethodID mID = env->GetStaticMethodID(cls, "getUserName", "()Ljava/lang/String;");
+		if (mID) {
+			jstring jstr = (jstring)env->CallStaticObjectMethod(cls, mID);
+			if (jstr) {
+				const char *cstr = env->GetStringUTFChars(jstr, 0);
+				if (cstr && cstr[0])
+					result = cstr;
+				env->ReleaseStringUTFChars(jstr, cstr);
+				env->DeleteLocalRef(jstr);
+			}
+		}
+		if (env->ExceptionCheck())
+			env->ExceptionClear();
+		env->DeleteLocalRef(cls);
+		env->DeleteLocalRef(activity);
+	}
+	return result;
 #else
 	char ret[30];
 	char *username = getenv("USER");

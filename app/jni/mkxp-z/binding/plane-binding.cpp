@@ -41,6 +41,7 @@ RB_METHOD(planeInitialize) {
 
   wrapProperty(self, &p->getColor(), "color", ColorType);
   wrapProperty(self, &p->getTone(), "tone", ToneType);
+  wrapProperty(self, &p->getSrcRect(), "src_rect", RectType);
     GFX_UNLOCK;
 
   return self;
@@ -49,6 +50,7 @@ RB_METHOD(planeInitialize) {
 DEF_GFX_PROP_OBJ_REF(Plane, Bitmap, Bitmap, "bitmap")
 DEF_GFX_PROP_OBJ_VAL(Plane, Color, Color, "color")
 DEF_GFX_PROP_OBJ_VAL(Plane, Tone, Tone, "tone")
+DEF_GFX_PROP_OBJ_VAL(Plane, Rect, SrcRect, "src_rect")
 
 DEF_GFX_PROP_I(Plane, OX)
 DEF_GFX_PROP_I(Plane, OY)
@@ -80,4 +82,5 @@ void planeBindingInit() {
   INIT_PROP_BIND(Plane, BlendType, "blend_type");
   INIT_PROP_BIND(Plane, Color, "color");
   INIT_PROP_BIND(Plane, Tone, "tone");
+  INIT_PROP_BIND(Plane, SrcRect, "src_rect");
 }

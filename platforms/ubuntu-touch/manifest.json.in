@@ -1,0 +1,15 @@
+{
+    "name": "mkxpz.booker",
+    "description": "RPG Maker XP/VX/VX Ace player (mkxp-z)",
+    "architecture": "@ARCH@",
+    "title": "mkxp-z",
+    "hooks": {
+        "mkxpz": {
+            "apparmor": "mkxpz.apparmor",
+            "desktop": "mkxpz.desktop"
+        }
+    },
+    "version": "@VERSION@",
+    "maintainer": "BookerRues9 <booker@localhost>",
+    "framework": "ubuntu-touch-24.04-1.x"
+}

@@ -2,188 +2,297 @@ name: Android Build & Release
 
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    branches: [ main, master, 'android17-**' ]
+    tags: [ 'v*.*.*' ]
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Branch or commit to build'
+        type: string
+        required: false
+        default: ''
+      release_tag:
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag (e.g. v1.0.0)'
-        required: true
-        default: 'v1.0.0'
+        description: 'Release tag (e.g. v1.0.0). Leave empty to only build.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
 
-jobs:
-  build:
-    name: Build APK
-    runs-on: ubuntu-22.04
+# Versions (NDK, SDK platform, build tools, libraries) come from deps.json
+# through "python3 tools/deps.py ci-env" at the start of every job.
 
-    env:
-      ANDROID_NDK_VERSION: 23.2.8568313
-      RUBY_VERSION: "3.1"
+jobs:
+  # ------------------------------------------------------------------------
+  # 1. Native dependencies (Ruby, OpenSSL, OpenAL, pixman, iconv) per ABI
+  # ------------------------------------------------------------------------
+  native:
+    name: Native deps (${{ matrix.abi }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [ armeabi-v7a, arm64-v8a, x86, x86_64 ]
 
     steps:
-      # ── 1. Checkout ──────────────────────────────────────────────────────────
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          submodules: recursive
+          ref: ${{ inputs.ref || github.ref }}
 
-      # ── 2. Java (required by Gradle / Android SDK) ───────────────────────────
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
+      - name: Load versions from deps.json
+        run: python3 tools/deps.py ci-env >> "$GITHUB_ENV"
 
-      # ── 3. System dependencies ───────────────────────────────────────────────
       - name: Install system dependencies
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y \
-            build-essential cmake curl gpg xxd \
-            ruby-full autoconf automake libtool pkg-config \
-            python3 git unzip
+          sudo apt-get install -y build-essential cmake autoconf automake libtool \
+            pkg-config bison xxd wget git unzip python3
 
-      # ── 4. Ruby  ──────────────────────────────────────
-      - name: Set up Ruby
+      - name: Set up Ruby (host Ruby is needed to build Ruby)
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ env.RUBY_VERSION }}
 
-      # ── 5. Android SDK ────────────────────────────────────────────────────────
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JDK_VERSION }}
+          distribution: 'temurin'
 
-      - name: Install Android NDK ${{ env.ANDROID_NDK_VERSION }}
+      - name: Set up Android SDK (preinstalled on the runner)
         run: |
-          sdkmanager --install "ndk;${{ env.ANDROID_NDK_VERSION }}"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${{ env.ANDROID_NDK_VERSION }}" >> "$GITHUB_ENV"
+          SDKBIN=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | sort -V | tail -1)
+          echo "$SDKBIN" >> "$GITHUB_PATH"
+          yes | "$SDKBIN/sdkmanager" --licenses > /dev/null || true
 
-      # ── 6. Export toolchain paths ─────────────────────────────────────────────
-      - name: Export NDK toolchain paths
+      - name: Install Android NDK
         run: |
-          ARCH=linux-x86_64
-          NDK_PATH="$ANDROID_HOME/ndk/${{ env.ANDROID_NDK_VERSION }}"
-          TOOLCHAIN="$NDK_PATH/toolchains/llvm/prebuilt/$ARCH/bin"
-          echo "ANDROID_HOME=$ANDROID_HOME"           >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_HOME=$NDK_PATH"           >> "$GITHUB_ENV"
-          echo "ARCH=$ARCH"                            >> "$GITHUB_ENV"
-          echo "$TOOLCHAIN"                            >> "$GITHUB_PATH"
+          sdkmanager --install "ndk;${ANDROID_NDK_VERSION}"
+          NDK="$ANDROID_HOME/ndk/${ANDROID_NDK_VERSION}"
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "ARCH=linux-x86_64" >> "$GITHUB_ENV"
+          echo "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
 
-      # ── 7. Download JNI dependencies & Generate XXD ──────────────────────────
-      - name: Download JNI dependencies (get_deps.sh)
+      - name: Cache native build
+        id: cache-native
+        uses: actions/cache@v4
+        with:
+          path: app/jni/build-${{ matrix.abi }}
+          key: native-${{ matrix.abi }}-${{ env.ANDROID_NDK_VERSION }}-${{ hashFiles('deps.json', 'app/jni/get_deps.sh', 'app/jni/Makefile') }}
+
+      - name: Download dependencies
+        if: steps.cache-native.outputs.cache-hit != 'true'
+        working-directory: app/jni
+        run: ./get_deps.sh
+
+      - name: Build native dependencies
+        if: steps.cache-native.outputs.cache-hit != 'true'
+        working-directory: app/jni
+        run: make ABI=${{ matrix.abi }}
+
+      - name: Check 16 KB ELF alignment (64-bit)
+        if: matrix.abi == 'arm64-v8a' || matrix.abi == 'x86_64'
         working-directory: app/jni
         run: |
-          chmod +x get_deps.sh
+          readelf=llvm-readelf
+          echo "libruby SONAME: $($readelf -d build-${{ matrix.abi }}/lib/libruby.so | grep SONAME)"
+          $readelf -d build-${{ matrix.abi }}/lib/libruby.so | grep -q 'Library soname: \[libruby.so\]' \
+            || { echo "::error::libruby.so has a versioned SONAME"; exit 1; }
+          for so in build-${{ matrix.abi }}/lib/*.so*; do
+            [ -L "$so" ] && continue
+            align=$(llvm-readelf -lW "$so" | awk '/LOAD/ {print $NF; exit}')
+            echo "$so: $align"
+            [ "$align" = "0x4000" ] || [ "$align" = "0x10000" ] || { echo "::error::$so is not 16 KB aligned"; exit 1; }
+          done
+
+      - name: Upload native build
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.abi }}
+          path: app/jni/build-${{ matrix.abi }}
+          retention-days: 7
+
+  # ------------------------------------------------------------------------
+  # 2. APK (ndk-build for mkxp-z/SDL + Gradle)
+  # ------------------------------------------------------------------------
+  apk:
+    name: Build APK
+    needs: native
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Load versions from deps.json
+        run: python3 tools/deps.py ci-env >> "$GITHUB_ENV"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y xxd wget git unzip
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JDK_VERSION }}
+          distribution: 'temurin'
+
+      - name: Set up Android SDK (preinstalled on the runner)
+        run: |
+          SDKBIN=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | sort -V | tail -1)
+          echo "$SDKBIN" >> "$GITHUB_PATH"
+          yes | "$SDKBIN/sdkmanager" --licenses > /dev/null || true
+
+      - name: Install SDK platform, build tools and NDK
+        run: |
+          sdkmanager --install "build-tools;${ANDROID_BUILD_TOOLS}" "ndk;${ANDROID_NDK_VERSION}"
+          # Android 17 platform (package name may carry a minor version, e.g. android-37.0)
+          PLATFORM=$(sdkmanager --list 2>/dev/null | grep -o "platforms;${ANDROID_PLATFORM}[^ |]*" | sort -uV | tail -1)
+          echo "Available: $(sdkmanager --list 2>/dev/null | grep -o 'platforms;android-3[6-9][^ |]*' | sort -uV | tr '\n' ' ')"
+          if [ -n "$PLATFORM" ]; then sdkmanager --install "$PLATFORM"; else echo "Gradle will download the platform"; fi
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Download sources (SDL2 & co. are built by ndk-build)
+        working-directory: app/jni
+        run: |
           ./get_deps.sh
-          cd mkxp-z
-          chmod +x make_xxd.sh
-          ./make_xxd.sh
+          cd mkxp-z && chmod +x make_xxd.sh && ./make_xxd.sh
 
-      # ── 8. Compile native dependencies (arm64-v8a) ───────────────────────────
-      - name: Compile native deps — arm64-v8a (64-bit)
-        working-directory: app/jni
+      - name: Download native builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: native
+
+      - name: Put native builds in place
         run: |
-          HOST=aarch64-linux-android \
-          TARGET=aarch64-linux-android \
-          ABI=arm64-v8a \
-          LDFLAGS="-Wl,-z,max-page-size=16384" \
-          make -j$(nproc)
-          # Asegurar mapeo de carpetas por si acaso
-          if [ -d "build-arm64-v8a" ] && [ ! -d "build-arm64" ]; then ln -s build-arm64-v8a build-arm64; fi
+          for d in native/native-*; do
+            abi=${d#native/native-}
+            rm -rf "app/jni/build-$abi"
+            mv "$d" "app/jni/build-$abi"
+          done
+          ls app/jni
 
-      # ── 9. Make Gradle wrapper executable ────────────────────────────────────
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      # ── 10. Cache Gradle packages ─────────────────────────────────────────────
-      - name: Cache Gradle packages
+      - name: Cache Gradle
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            gradle-${{ runner.os }}-
+          restore-keys: gradle-${{ runner.os }}-
 
-      # ── 11. Build release APK ─────────────────────────────────────────────────
-      - name: Build release APK
+      - name: Build APKs
         run: |
-          ./gradlew assembleRelease \
-            -Pandroid.suppressUnsupportedCompileSdk=34 \
-            --no-daemon \
-            --stacktrace
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
 
-      # ── 12. Sign APK (optional — uses secrets when available) ─────────────────
-      - name: Sign APK
-        if: ${{ env.KEYSTORE_BASE64 != '' }}
+      - name: Check 16 KB alignment of packaged libraries
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*universal*.apk | head -1)
+          mkdir -p /tmp/apk && unzip -q -o "$APK" 'lib/*' -d /tmp/apk
+          READELF=$(ls $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf)
+          for so in /tmp/apk/lib/arm64-v8a/*.so /tmp/apk/lib/x86_64/*.so; do
+            align=$($READELF -lW "$so" | awk '/LOAD/ {print $NF; exit}')
+            echo "$(basename $so): $align"
+            [ "$align" = "0x4000" ] || [ "$align" = "0x10000" ] || { echo "::error::$so is not 16 KB aligned"; exit 1; }
+          done
+
+      - name: Check native library dependencies
+        run: |
+          READELF=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf
+          SYSTEM="libc.so libm.so libdl.so liblog.so libz.so libandroid.so libEGL.so libGLESv1_CM.so libGLESv2.so libOpenSLES.so libjnigraphics.so"
+          for abi in /tmp/apk/lib/*; do
+            for so in $abi/*.so; do
+              for dep in $($READELF -d "$so" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p'); do
+                if ! echo " $SYSTEM " | grep -q " $dep " && [ ! -f "$abi/$dep" ]; then
+                  echo "::error::$(basename $abi)/$(basename $so) needs $dep, which is not in the APK"; exit 1
+                fi
+              done
+            done
+            echo "$(basename $abi): OK ($(ls $abi | tr '\n' ' '))"
+          done
+
+      - name: Sign APKs with release key (optional)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEY_ALIAS:       ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD:    ${{ secrets.KEY_PASSWORD }}
-          STORE_PASSWORD:  ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > release.keystore
-          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
-          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -1)/apksigner sign \
-            --ks release.keystore \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass "pass:$STORE_PASSWORD" \
-            --key-pass "pass:$KEY_PASSWORD" \
-            --out signed-release.apk \
-            "$APK"
-          echo "APK_PATH=signed-release.apk" >> "$GITHUB_ENV"
+          mkdir -p dist
+          SIGNER=$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/apksigner
+          for apk in app/build/outputs/apk/release/*.apk; do
+            out="dist/$(basename "$apk")"
+            if [ -n "$KEYSTORE_BASE64" ]; then
+              echo "$KEYSTORE_BASE64" | base64 --decode > release.keystore
+              $SIGNER sign --ks release.keystore --ks-key-alias "$KEY_ALIAS" \
+                --ks-pass "pass:$STORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" --out "$out" "$apk"
+            else
+              cp "$apk" "$out"   # signed with the debug key by Gradle
+            fi
+          done
+          ls -la dist
 
-      - name: Set unsigned APK path (no signing secrets)
-        if: ${{ env.KEYSTORE_BASE64 == '' }}
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
-          cp "$APK" unsigned-release.apk
-          echo "APK_PATH=unsigned-release.apk" >> "$GITHUB_ENV"
-
-      # ── 13. Upload APK as artifact (always) ───────────────────────────────────
-      - name: Upload APK artifact
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: mkxp-z-android-apk
-          path: ${{ env.APK_PATH }}
+          name: mkxp-z-android-apks
+          path: dist/*.apk
           retention-days: 30
 
-      # ── 14. Determine release tag ─────────────────────────────────────────────
       - name: Resolve release tag
         id: tag
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "tag=${{ github.event.inputs.release_tag }}" >> "$GITHUB_OUTPUT"
-          else
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=" >> "$GITHUB_OUTPUT"
           fi
 
-      # ── 15. Create GitHub Release and upload APK ──────────────────────────────
       - name: Create GitHub Release
+        if: steps.tag.outputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
           name: "mkxp-z Android ${{ steps.tag.outputs.tag }}"
           body: |
-            ## mkxp-z Android — ${{ steps.tag.outputs.tag }}
+            ## mkxp-z Android ${{ steps.tag.outputs.tag }}
 
             Automated build from commit `${{ github.sha }}`.
 
-            ### Installation
-            1. Download the APK below and install it on your Android device.
-            2. Create the `mkxp-z` folder in internal storage (`/storage/emulated/0/mkxp-z`).
-            3. Copy your RPG Maker XP game files into that folder.
-            4. Run mkxp-z, grant storage access, and enjoy!
+            * `*-universal-*.apk`: every ABI (recommended if unsure)
+            * `*-arm64-v8a-*`, `*-armeabi-v7a-*`, `*-x86_64-*`, `*-x86-*`: one ABI, smaller
 
-            > **Note:** If the APK is unsigned, you may need to enable *Install unknown apps* in your device settings.
-          files: ${{ env.APK_PATH }}
-          draft: false
-          prerelease: false
+            Android 4.4 (32-bit) / 5.0 (64-bit) to Android 17. 16 KB page devices supported.
+
+            Other platforms (added by the "Linux & iOS builds" job a few minutes later):
+            * `mkxp-z_*.deb`: Debian, Ubuntu, Mobian, Droidian (amd64 / arm64)
+            * `mkxp-z-*-postmarketos-*.apk`: postmarketOS / Alpine (not Android)
+            * `*.click`: Ubuntu Touch 24.04
+            * `mkxp-z-*-linux-*.tar.gz`: any Linux
+            * `mkxp-z-*-ios.ipa`: iOS / iPadOS 14+ (sideload with AltStore, SideStore, Sideloadly or TrollStore)
+          files: dist/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  other-platforms:
+    name: Linux & iOS packages for the release
+    needs: apk
+    if: needs.apk.outputs.tag != ''
+    uses: ./.github/workflows/portable.yml
+    with:
+      release_tag: ${{ needs.apk.outputs.tag }}

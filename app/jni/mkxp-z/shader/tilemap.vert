@@ -20,17 +20,24 @@ const float atAreaH = autotileH*float(nAutotiles);
 const float atAniOffsetX = 3.0*tileW;
 const float atAniOffsetY = tileH;
 
-uniform lowp int atFrames[nAutotiles];
+uniform int atFrames[nAutotiles];
 
 void main()
 {
     vec2 tex = texCoord;
-    lowp int atIndex = int(tex.y / autotileH);
 
-    lowp int pred = int(tex.x <= atAreaW && tex.y <= atAreaH);
-    lowp int frame = int(aniIndex - atFrames[atIndex] * (aniIndex / atFrames[atIndex]));
-    lowp int row = frame / 8;
-    lowp int col = frame - 8 * row;
+    /* Only autotile texcoords (left column of the atlas) are animated.
+     * Clamp the array index: regular tileset tiles have tex.y far beyond
+     * the autotile area, and out-of-bounds uniform array reads (plus the
+     * resulting division by zero) are undefined. Adreno drops those
+     * vertices, making whole rows of tiles vanish or flicker. */
+    int pred = int(tex.x <= atAreaW && tex.y <= atAreaH);
+    int atIndex = int(clamp(tex.y / autotileH, 0.0, float(nAutotiles - 1)));
+    int nFrames = atFrames[atIndex];
+    if (nFrames < 1) nFrames = 1;
+    int frame = aniIndex - nFrames * (aniIndex / nFrames);
+    int row = frame / 8;
+    int col = frame - 8 * row;
     tex.x += atAniOffsetX * float(col * pred);
     tex.y += atAniOffsetY * float(row * pred);
 

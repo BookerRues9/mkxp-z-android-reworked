@@ -1,0 +1,35 @@
+# postmarketOS / Alpine package for mkxp-z.
+# Build from a checkout of this repo (CI does it in an alpine container):
+#   cd platforms/postmarketos && abuild -r
+# Install on the phone:  apk add --allow-untrusted mkxp-z-*.apk
+# Maintainer: BookerRues9 <bookerrues9@users.noreply.github.com>
+pkgname=mkxp-z
+pkgver=0.3.0
+pkgrel=0
+pkgdesc="RPG Maker XP/VX/VX Ace player with touch controls"
+url="https://github.com/BookerRues9"
+arch="aarch64 armv7 x86_64 x86"
+license="GPL-2.0-or-later"
+options="!check"
+depends=""
+makedepends="
+	autoconf automake bash bison cmake git libtool linux-headers pkgconf samurai
+	python3 ruby openal-soft-dev openssl-dev physfs-dev pixman-dev
+	libogg-dev libtheora-dev libvorbis-dev sdl2-dev sdl2_image-dev
+	sdl2_ttf-dev uchardet-dev zlib-dev yaml-dev libffi-dev
+	"
+source=""
+builddir="$startdir"
+
+_repo() { cd "$startdir/../.." && pwd; }
+
+build() {
+	cd "$(_repo)"
+	platforms/linux/build.sh --prefix /usr
+}
+
+package() {
+	cd "$(_repo)"
+	mkdir -p "$pkgdir"
+	cp -a build/linux/root/. "$pkgdir"/
+}
