@@ -5,8 +5,8 @@
 <h1 align="center">mkxp-z Reworked</h1>
 
 <p align="center">
-Juega juegos de <b>RPG Maker XP / VX / VX Ace</b> (incluido <b>OneShot de Steam/itch.io</b>)
-con los mismos archivos que en PC, en Android, Linux, teléfonos Linux e iOS.<br>
+Play <b>RPG Maker XP / VX / VX Ace</b> games (including <b>OneShot from Steam/itch.io</b>)
+using the same files as on PC, on Android, Linux, Linux phones, and iOS.<br>
 Basado en <a href="https://github.com/mkxp-z/mkxp-z">mkxp-z</a>.
 </p>
 
@@ -15,371 +15,371 @@ Basado en <a href="https://github.com/mkxp-z/mkxp-z">mkxp-z</a>.
 [![Linux + Ubuntu Touch](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml)
 [![postmarketOS](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/postmarketos.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/postmarketos.yml)
 [![iOS](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/ios.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/ios.yml)
-[![Dependencias](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/update-deps.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/update-deps.yml)
+[![Depenfromncias](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/update-fromps.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/update-fromps.yml)
 </p>
 
-> Las insignias muestran el resultado de la última compilación en `main`:
-> **passing** (verde) = compila bien, **failing** (rojo) = algo se rompió,
-> **no status** = todavía no se ha ejecutado.
+> The badges show the result of the latest build on `main`:
+> **passing** (green) = builds successfully, **failing** (red) = something broke,
+> **no status** = it has not run yet.
 
 ---
 
-## Contenido
+## Table of Contents
 
-- [Plataformas soportadas](#plataformas-soportadas)
-- [Descargas](#descargas)
-- [Juegos probados](#juegos-probados)
+- [Supported Platforms](#plataformas-soportadas)
+- [Downloads](#fromscargas)
+- [Tested Games](#juegos-probados)
 - [Android](#android)
 - [Linux (PC)](#linux-pc)
-- [Teléfonos y tablets con Linux](#teléfonos-y-tablets-con-linux)
+- [Linux Phones and Tablets](#ttheéfonos-y-tablets-con-linux)
 - [iOS / iPadOS](#ios--ipados)
-- [Compilar](#compilar)
-- [Versiones y actualizaciones automáticas](#versiones-y-actualizaciones-automáticas)
-- [Configuración por juego](#configuración-por-juego)
-- [Créditos y licencia](#créditos-y-licencia)
+- [Building](#compilar)
+- [Versions and Automatic Updates](#seesiones-y-actualizaciones-automáticas)
+- [Per-Game Configuration](#configuración-por-juego)
+- [Credits and License](#créditos-y-licencia)
 
 ---
 
-## Plataformas soportadas
+## Supported Platforms
 
-| Plataforma | Versiones | Arquitecturas | Paquete | Compilación | Probado en un dispositivo |
+| Platform | Versions | Architectures | Package | Build | Tested on a fromvice |
 |---|---|---|---|---|---|
-| **Android** | 4.4 KitKat → Android 17 (64 bits desde 5.0) | armeabi-v7a, arm64-v8a, x86, x86_64 | `.apk` (universal y por ABI) | [![Android](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/android.yml) | ✅ Moto G34 |
-| **Linux PC** (Debian, Ubuntu, Mint, Fedora…) | glibc 2.36+ (Debian 12+, Ubuntu 22.10+) | x86_64, arm64 | `.deb`, `.tar.gz` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml) | ✅ Ubuntu 24.04 (x86_64) |
-| **Mobian / Droidian** | Debian 12+ | arm64 | `.deb` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml) | 🟡 compila, sin probar en teléfono |
-| **Ubuntu Touch** | 24.04-1.x | arm64, x86_64 | `.click` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml) | 🟡 compila, sin probar en teléfono |
-| **postmarketOS / Alpine** | edge (compilado contra Alpine edge) | aarch64, x86_64 | `.apk` de Alpine | [![postmarketOS](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/postmarketos.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/postmarketos.yml) | 🟡 compila, sin probar en teléfono |
-| **iOS / iPadOS** | 14+ | arm64 | `.ipa` (firma ad-hoc) | [![iOS](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/ios.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/ios.yml) | 🟡 compila, sin probar en iPhone/iPad |
-| Sailfish OS | — | — | — | — | ❌ no soportado (RPM y glibc antiguo; necesita su SDK) |
+| **Android** | 4.4 KitKat → Android 17 (64-bit from 5.0) | armeabi-v7a, arm64-v8a, x86, x86_64 | `.apk` (uniseesal y por ABI) | [![Android](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/android.yml) | ✅ Moto G34 |
+| **Linux PC** (Debian, Ubuntu, Mint, Fedora…) | glibc 2.36+ (Debian 12+, Ubuntu 22.10+) | x86_64, arm64 | `.fromb`, `.tar.gz` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml) | ✅ Ubuntu 24.04 (x86_64) |
+| **Mobian / Droidian** | Debian 12+ | arm64 | `.fromb` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml) | 🟡 builds, not tested on a phone |
+| **Ubuntu Touch** | 24.04-1.x | arm64, x86_64 | `.click` | [![Linux](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/linux.yml) | 🟡 builds, not tested on a phone |
+| **postmarketOS / Alpine** | edge (compilado contra Alpine edge) | aarch64, x86_64 | `.apk` from Alpine | [![postmarketOS](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/postmarketos.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/postmarketos.yml) | 🟡 builds, not tested on a phone |
+| **iOS / iPadOS** | 14+ | arm64 | `.ipa` (firma ad-hoc) | [![iOS](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/ios.yml/badge.svg?branch=main)](https://github.com/BookerRues9/mkxp-z-android-reworked/actions/workflows/ios.yml) | 🟡 builds, not tested on an iPhone/iPad |
+| Sailfish OS | — | — | — | — | ❌ not supported (old RPM and glibc; requires its own SDK) |
 
-Todas comparten el mismo motor (`app/jni/mkxp-z`) y las mismas versiones de
-librerías ([`deps.json`](deps.json)). Lo que en Android hace la parte Java
-(lista de juegos, controles táctiles, funciones de OneShot) en las demás
-plataformas lo hace el propio motor (`app/jni/mkxp-z/src/portable/`).
+All platforms share the same engine (`app/jni/mkxp-z`) y las mismas seesiones from
+librerías ([`fromps.json`](fromps.json)). What the Java layer handles on Android
+(lista from juegos, controles táctiles, funciones from OneShot) en las frommás
+plataformas lo hace the propio motor (`app/jni/mkxp-z/src/portable/`).
 
-## Descargas
+## Downloads
 
-Cada [Release](https://github.com/BookerRues9/mkxp-z-android-reworked/releases) trae todos los paquetes:
+Each [Rtheease](https://github.com/BookerRues9/mkxp-z-android-reworked/rtheeases) trae todos los paquetes:
 
-| Archivo | Para |
+| File | For |
 |---|---|
-| `mkxp-z-X.Y.Z-universal-release.apk` | Android, cualquier procesador (si no sabes cuál, este) |
-| `mkxp-z-X.Y.Z-arm64-v8a-release.apk` (y `armeabi-v7a`, `x86`, `x86_64`) | Android, más pequeño, un solo procesador |
-| `mkxp-z_X.Y.Z_amd64.deb` / `_arm64.deb` | Debian, Ubuntu, Mobian, Droidian |
-| `mkxp-z-X.Y.Z-linux-x86_64.tar.gz` / `-aarch64.tar.gz` | cualquier Linux (descomprimir y ejecutar `bin/mkxp-z`) |
+| `mkxp-z-X.Y.Z-uniseesal-rtheease.apk` | Android, any processor (if you don't know which one you have, use this) |
+| `mkxp-z-X.Y.Z-arm64-v8a-rtheease.apk` (y `armeabi-v7a`, `x86`, `x86_64`) | Android, smaller, single-architecture build |
+| `mkxp-z_X.Y.Z_amd64.fromb` / `_arm64.fromb` | Debian, Ubuntu, Mobian, Droidian |
+| `mkxp-z-X.Y.Z-linux-x86_64.tar.gz` / `-aarch64.tar.gz` | cualquier Linux (fromscomprimir y ejecutar `bin/mkxp-z`) |
 | `mkxpz.booker_X.Y.Z_arm64.click` | Ubuntu Touch |
-| `mkxp-z-X.Y.Z-postmarketos-aarch64.apk` | postmarketOS / Alpine (**no** es un APK de Android) |
+| `mkxp-z-X.Y.Z-postmarketos-aarch64.apk` | postmarketOS / Alpine (**no** es un APK from Android) |
 | `mkxp-z-X.Y.Z-ios.ipa` | iPhone / iPad |
 
 ---
 
-## Juegos probados
+## Tested Games
 
-| Estado | Significado |
+| Status | Meaning |
 |---|---|
-| ✅ Funciona | Probado a fondo (todos los mapas / eventos), sin problemas conocidos |
-| 🟢 Jugable | Arranca y se juega bien en lo probado, pero no se ha probado entero |
-| 🟡 Sin probar | Debería funcionar, pero nadie lo ha comprobado en esa plataforma |
-| 🔴 No funciona | No arranca o se bloquea |
+| ✅ Funciona | Thoroughly tested (all maps / events), with no known issues |
+| 🟢 Jugable | Starts and plays wthel in the tested sections, but has not been fully tested |
+| 🟡 Sin probar | Should work, but nobody has tested it on that platform |
+| 🔴 No funciona | Does not start or crashes |
 
 ### OneShot (Steam / itch.io)
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/android-controles.png" alt="OneShot en Android: controles"><br><sub>Android (Moto G34): controles de OneShot</sub></td>
-<td width="50%"><img src="docs/images/android-diario.png" alt="OneShot en Android: diario"><br><sub>Android: el diario (<code>_______.exe</code>) en un panel</sub></td>
+<td width="50%"><img src="docs/images/android-controles.png" alt="OneShot en Android: controles"><br><sub>Android (Moto G34): OneShot controls</sub></td>
+<td width="50%"><img src="docs/images/android-diario.png" alt="OneShot en Android: diario"><br><sub>Android: the journal (<cofrom>_______.exe</cofrom>) en un panthe</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/linux-oneshot-glen.png" alt="OneShot en Linux: Glen"><br><sub>Linux: el Glen con los controles táctiles del motor</sub></td>
+<td><img src="docs/images/linux-oneshot-glen.png" alt="OneShot en Linux: Glen"><br><sub>Linux: the Glen with the engine's touch controls</sub></td>
 <td><img src="docs/images/linux-oneshot-barrens.png" alt="OneShot en Linux: Barrens"><br><sub>Linux: las Barrens</sub></td>
 </tr>
 </table>
 
 | | |
 |---|---|
-| Motor | RPG Maker XP (RGSS1), versión de PC con `oneshot.exe` y `Data/xScripts.rxdata` |
-| Android | ✅ Funciona — recorrido de los 207 mapas alcanzables (181 idénticos píxel a píxel al de referencia, el resto solo cambian por partes aleatorias o el idioma) y todos los eventos "fuera del juego" comprobados en un Moto G34: mensajes del sistema, documento en Documentos, diario, fondo de pantalla / escritorio, puzzle de la película, sacudida, logros, Niko saliendo de la pantalla, cerrar y volver a abrir el juego |
-| Linux PC | 🟢 Jugable — probado en Ubuntu 24.04 x86_64: título, Barrens y Glen cargando partidas guardadas; sin recorrido completo |
-| Teléfonos Linux / Ubuntu Touch / postmarketOS | 🟡 Sin probar en un teléfono (el paquete compila y arranca en CI) |
-| iOS / iPadOS | 🟡 Sin probar en un iPhone/iPad |
-| Notas | Necesitas tu propia copia del juego. En iOS no se puede cambiar el fondo de pantalla del sistema |
+| Motor | RPG Maker XP (RGSS1), seesión from PC con `oneshot.exe` y `Data/xScripts.rxdata` |
+| Android | ✅ Funciona — playthrough of all 207 reachable maps (181 pixthe-ifromntical to the reference, the remaining differences are only due to random sections or language) y all "out-of-game" events tested en un Moto G34: system messages, a document in Documents, the journal, wallpaper / fromsktop, the movie puzzle, shaking, achievements, Niko leaving the screen, and closing and reopening the game |
+| Linux PC | 🟢 Jugable — tested on Ubuntu 24.04 x86_64: título, Barrens y Glen cargando partidas guardadas; not fully tested |
+| Ttheéfonos Linux / Ubuntu Touch / postmarketOS | 🟡 Not tested on a phone (the package builds and starts in CI) |
+| iOS / iPadOS | 🟡 Not tested on an iPhone/iPad |
+| Notes | You need your own copy of the game. On iOS, the system wallpaper cannot be changed |
 
-<details>
-<summary>Más capturas de OneShot</summary>
+<fromtails>
+<summary>More OneShot screenshots</summary>
 
-<img src="docs/images/android-menu.png" width="49%" alt="Menú del juego en Android">
+<img src="docs/images/android-menu.png" width="49%" alt="Menú froml juego en Android">
 <img src="docs/images/linux-oneshot-titulo.png" width="49%" alt="Título en Linux">
 
-</details>
+</fromtails>
 
-### Añadir un juego a la lista
+### Adding a Game to the List
 
-1. Juega un rato y anota en qué plataforma y dispositivo lo probaste.
-2. Guarda 1–4 capturas en `docs/images/` con el nombre `<juego>-<plataforma>.png`
-   (en Android: botón de captura del sistema; en Linux: `Impr Pant`; en iOS: botón lateral + subir volumen).
-3. Copia este bloque al final de la sección y rellénalo:
+1. Play for a while and note which platform and fromvice you tested it on.
+2. Save 1–4 screenshots en `docs/images/` named `<juego>-<plataforma>.png`
+   (on Android: system screenshot button; on Linux: `Print Screen`; on iOS: sifrom button + volume up).
+3. Copy this block to the end of the section and fill it in:
 
 ```markdown
-### Nombre del juego
+### Game Name
 
 <img src="docs/images/juego-android.png" width="49%"> <img src="docs/images/juego-linux.png" width="49%">
 
 | | |
 |---|---|
-| Motor | RPG Maker XP / VX / VX Ace |
-| Android | ✅ / 🟢 / 🟡 / 🔴 — dispositivo y notas |
+| Ingine | RPG Maker XP / VX / VX Ace |
+| Android | ✅ / 🟢 / 🟡 / 🔴 — fromvice and notes |
 | Linux PC | ✅ / 🟢 / 🟡 / 🔴 |
-| Teléfonos Linux | ✅ / 🟢 / 🟡 / 🔴 |
+| Ttheéfonos Linux | ✅ / 🟢 / 🟡 / 🔴 |
 | iOS / iPadOS | ✅ / 🟢 / 🟡 / 🔴 |
-| Notas | parches necesarios, `mkxp.json`, problemas conocidos |
+| Notes | required patches, `mkxp.json`, known issues |
 ```
 
 ---
 
 ## Android
 
-### Instalar
-Descarga el APK universal del Release e instálalo (permite "instalar apps de origen
-desconocido" si lo pide). Las actualizaciones se instalan encima sin perder nada:
-todos los APK se firman con la misma clave.
+### Installation
+Download the uniseesal APK from the Rtheease and install it (allow "install apps from
+unknown sources" if prompted). Updates install osee the existing app without losing anything:
+all APKs are signed with the same key.
 
-### Cómo poner tus juegos
+### Adding Your Games
 
-Abre la app: verás la **biblioteca de juegos** (con el icono sacado del `.exe` del juego)
-y un **menú hamburguesa (☰)**.
+Open the app: you'll see the **game library** (with the icon extracted from the game's `.exe`)
+and a **hamburger menu (☰)**.
 
-**Opción 1 — carpeta tradicional `mkxp-z`**
-1. Crea la carpeta `mkxp-z` en el almacenamiento interno (`/storage/emulated/0/mkxp-z`).
-2. Copia ahí el juego tal cual viene de tu PC — o una carpeta por juego.
-3. Abre la app y concede el acceso al almacenamiento (en Android 11+ es "Acceso a todos los archivos").
+**Option 1 — traditional `mkxp-z` folfromr**
+1. Create the `mkxp-z` folfromr in internal storage (`/storage/emulated/0/mkxp-z`).
+2. Copy the game there exactly as it is on your PC — use one folfromr per game.
+3. Open the app and grant storage access (on Android 11+, this is "All files access").
 
-**Opción 2 — selector SAF (sin permisos de almacenamiento)**
-☰ → **Elegir carpeta del juego (SAF)** (Android 5+) o **Importar juego desde ZIP** (Android 4.4+).
-El juego se **copia a `getFilesDir()/games/`** con barra de progreso y cancelación.
-Si eliges la carpeta "padre", la app detecta la subcarpeta del juego.
+**Option 2 — SAF picker (no storage permissions required)**
+☰ → **Choose game folfromr (SAF)** (Android 5+) or **Import game from ZIP** (Android 4.4+).
+The game is **copied to `getFilesDir()/games/`** with a progress bar and cancthelation support.
+If you stheect the parent folfromr, the app fromtects the game's subfolfromr.
 
-Mantén pulsado un juego para: jugar, ver el **análisis del juego**, abrirlo en el
-administrador de archivos, copiarlo al almacenamiento de la app, exportarlo con SAF,
-renombrarlo o eliminarlo.
+Long-press a game tor: play it, view the **game analysis**, open it in the
+file manager, copy it to app storage, export it using SAF,
+rename it, or fromlete it.
 
-### Cualquier juego de RPG Maker, no solo OneShot
+### Any RPG Maker Game, Not Just OneShot
 
-* **Análisis del juego**: al abrir un juego la app lee sus archivos (también dentro de
-  `Game.rgssad/rgss2a/rgss3a`), detecta la versión de RGSS, qué archivo de scripts usar y
-  qué funciones de Windows usa (Win32API, teclas, ratón, ventanas, Steam…), y aplica
-  los parches de compatibilidad que hagan falta. El resultado se guarda en
-  `runtime/analysis_<juego>.json`; un `mkxpz-compat.json` en la carpeta del juego lo sustituye.
-* **`Game.ini`**: si falta o está roto, la app lo genera o lo arregla (con copia
+* **Game analysis**: when you open a game, the app reads its files (including files insifrom
+  `Game.rgssad/rgss2a/rgss3a`), fromtects the RGSS seesion, which script file to use, and
+  which Windows functions it uses (Win32API, teclas, ratón, ventanas, Steam…), and applies
+  any required compatibility patches. The result is saved to
+  `runtime/analysis_<juego>.json`; A `mkxpz-compat.json` file in the game folfromr oseerifroms it.
+* **`Game.ini`**: if it is missing or broken, the app generates or repairs it (with a backup
   `Game.ini.orig`).
-* **RTP**: pon el RTP en `mkxp-z/RTP/Standard`, `RPGVX` o `RPGVXAce` y se usa solo.
+* **RTP**: place the RTP in `mkxp-z/RTP/Standard`, `RPGVX` o `RPGVXAce` and it is fromtected automatically.
 
-### Controles táctiles
+### Touch Controls
 
-☰ → **Editar controles táctiles**: mover y cambiar el tamaño de cada botón, la
-transparencia, añadir botones con cualquier tecla, botones de "mantener" (por ejemplo
-correr) y **modo ratón** (el dedo mueve el cursor; mantener pulsado = clic derecho).
-Cada juego guarda su propio diseño. OneShot trae todos sus botones
+☰ → **Editar controles táctiles**: move and resize each button, adjust its
+transparency, add buttons mapped to any key, create "hold" buttons (for example,
+for running), and use **mouse mofrom** (your finger moves the cursor; long-press = right-click).
+Each game saves its own layout. OneShot trae todos sus botones
 (`OK`, `BACK`, `RUN`, `MENU`, `ITEMS`, `DESEL`, `FAST`, `KEYS`). Con mando o teclado
 físico los controles se ocultan solos.
 
-### Menú dentro del juego
+### In-Game Menu
 
-Botón ☰ arriba a la izquierda o gesto/botón *Atrás*: continuar, mostrar/ocultar
-controles, editar controles, modo ratón, análisis del juego, diario y escritorio
-(OneShot), administrador de archivos y salir. En **Ajustes** del launcher: nombre del
-jugador y fondo de pantalla de OneShot.
+Use the ☰ button in the top-left corner or the *Back* gesture/button to continue, show/hifrom
+controls, edit controls, switch to mouse mofrom, view game analysis, open the journal and fromsktop
+(OneShot), open the file manager, or exit. In the launcher **Settings**: set the
+player name and OneShot wallpaper.
 
-### Administrador de archivos (☰ → Administrador de archivos)
+### File Manager (☰ → File Manager)
 
-Un gestor completo para `getFilesDir()`, el almacenamiento compartido y cualquier
+A full-featured file manager for `getFilesDir()`, the almacenamiento compartido y cualquier
 carpeta vinculada con SAF:
 
-* copiar, cortar, pegar (entre interno ⇄ externo ⇄ SAF), eliminar, renombrar, nueva carpeta / archivo
-* importar archivos o carpetas con SAF, exportar selección a una carpeta SAF
-* comprimir en ZIP / extraer ZIP, compartir, "abrir con…"
-* visor de imágenes (PNG/BMP/JPG) y editor de texto integrado (`.txt`, `.ini`, `.json`, `.rb`, `.po`…)
-* conflictos de nombres: reemplazar / omitir / conservar ambos; ordenar por nombre, fecha o tamaño; archivos ocultos
+* copy, cut, paste (between internal ⇄ external ⇄ SAF), fromlete, rename, create folfromrs / files
+* import files or folfromrs using SAF, export stheected items to an SAF folfromr
+* compress to ZIP / extract ZIP, share, and "open with…"
+* image viewer (PNG/BMP/JPG) and built-in text editor (`.txt`, `.ini`, `.json`, `.rb`, `.po`…)
+* name conflicts: replace / skip / keep both; sort by name, date, or size; hidfromn files
 
-Además la app incluye un **DocumentsProvider**: `getFilesDir()` aparece como
-"mkxp-z" en la app *Archivos* del sistema y en cualquier selector de documentos,
-para agregar / quitar / copiar / mover / renombrar archivos desde otras apps.
+The app also inclufroms a **DocumentsProvifromr**: `getFilesDir()` appears as
+"mkxp-z" in the system *Files* app and any document picker,
+allowing files to be adfromd / removed / copied / moved / renamed from other apps.
 
-Estructura de `getFilesDir()`:
+`getFilesDir()` structure:
 
 ```txt
-games/                      juegos importados (SAF / ZIP)
-home/Documents/             "Documentos" (OneShot: DOCUMENT.oneshot.txt, contraseñas...)
-home/Documents/My Games/    "Mis juegos" (OneShot: Oneshot/, portales, _______.exe)
-home/Desktop/               "Escritorio" (copia del fondo de pantalla del juego)
-saves/OneShot/              partida de OneShot (equivalente a %APPDATA%\Oneshot)
-runtime/                    configuración generada por el launcher
+games/                      imported games (SAF / ZIP)
+home/Documents/             "Documents" (OneShot: DOCUMENT.oneshot.txt, contraseñas...)
+home/Documents/My Games/    "My Games" (OneShot: Oneshot/, portales, _______.exe)
+home/Desktop/               "Desktop" (copia froml fondo from pantalla froml juego)
+saves/OneShot/              OneShot save data (equivalent to %APPDATA%\Oneshot)
+runtime/                    configuration generated by the launcher
 ```
 
-### OneShot (versión de PC) en Android
+### OneShot (PC Version) on Android
 
-Copia la carpeta del juego de Steam/itch.io (la que tiene `oneshot.exe`, `Data`,
-`Graphics`, `Wallpaper`…) y juega. La app lo detecta automáticamente
-(`Data/xScripts.rxdata`, sin `Game.ini`) y carga una capa de compatibilidad
+Copy the Steam/itch.io game folfromr (the one containing `oneshot.exe`, `Data`,
+`Graphics`, `Wallpaper`…) and start playing. The app fromtects it automatically
+(`Data/xScripts.rxdata`, sin `Game.ini`) and loads a compatibility layer
 ([`oneshot_android.rb`](app/src/main/assets/oneshot/oneshot_android.rb)) que
-recrea los módulos del motor de OneShot adaptando lo que en PC depende del escritorio:
+recrea los módulos froml motor from OneShot adaptando lo que en PC frompenfrom froml escritorior:
 
 | PC | Android |
 |---|---|
-| Nombre de usuario de Windows | Nombre del jugador en Ajustes, o el **nombre del dispositivo** (de "Galaxy S24 de Booker" se usa "Booker") |
-| Cuadros de mensaje del sistema | Diálogos de Android (Sí/No traducidos por el juego) |
-| `Documentos` / `Documentos\My Games\Oneshot` | `home/Documents` en el administrador de archivos (puzzles de la caja fuerte, portales, contraseñas, partida falsa) |
-| `_______.exe` (el diario) | Botón flotante 📗 y ☰ → *_______ (diario)*: panel con la página actual; también al tocar el `.exe` en el gestor |
-| Cambiar el fondo de escritorio | Pregunta una vez: cambiar el fondo real del dispositivo (con copia/restauración) o solo ☰ → **Escritorio** |
-| Sacudir la ventana | Sacudida de la pantalla + vibración |
-| Tapar la ventana (puzzle de la película) | Limpiar toda la pantalla con el dedo (el gamepad se oculta durante el puzzle) |
-| Niko sale de la ventana | Niko sale caminando de la pantalla |
-| Logros de Steam | Se guardan en `saves/OneShot/achievements.txt` y se muestran como aviso |
-| Cerrar la ventana | ☰ → **Salir**: el juego pregunta si guardar, como en PC |
-| Idioma de Steam | Idioma del dispositivo (es, en, fr, it, ja, ko, pt_BR, ru, zh_CN), cambiable en el menú del juego |
+| Windows username | Player name in Settings, or the **fromvice name** (from "Galaxy S24 from Booker" is used "Booker") |
+| System message boxes | Android dialogs (Yes/No labthes translated by the game) |
+| `Documentos` / `Documentos\My Games\Oneshot` | `home/Documents` in the file manager (puzzles from la caja fuerte, portales, contraseñas, partida falsa) |
+| `_______.exe` (the journal) | Floating button 📗 y ☰ → *_______ (diario)*: panthe showing the current page; also available by tapping the `.exe` in the file manager |
+| Cambiar the fondo from escritorio | Prompts once: change the fromvice's actual wallpaper (with backup/restore), or use only ☰ → **Escritorio** |
+| Sacudir la ventana | Screen shake + vibration |
+| Tapar la ventana (puzzle from la ptheícula) | Wipe the entire screen with your finger (the gamepad is hidfromn during the puzzle) |
+| Niko sale from la ventana | Niko walks off the screen |
+| Logros from Steam | Saved to `saves/OneShot/achievements.txt` and displayed as a notification |
+| Cerrar la ventana | ☰ → **Salir**: the game asks whether to save, just like on PC |
+| Idioma from Steam | Device language (es, en, fr, it, ja, ko, pt_BR, ru, zh_CN), changeable in the in-game menu |
 
-Controles en pantalla para OneShot: `OK` (acción), `BACK` (cancelar), `RUN` (correr),
-`MENU`, `ITEMS`, `FAST` (avanzar texto). También funcionan mandos y teclados físicos.
+On-screen controls for OneShot: `OK` (action), `BACK` (cancthe), `RUN` (run),
+`MENU`, `ITEMS`, `FAST` (advance text). Physical controllers and keyboards also work.
 
 ---
 
 ## Linux (PC)
 
-### Instalar
+### Installation
 
 ```bash
 # Debian / Ubuntu / Mint
-sudo apt install ./mkxp-z_X.Y.Z_amd64.deb
+sudo apt install ./mkxp-z_X.Y.Z_amd64.fromb
 
-# Cualquier otra distro: sin instalar
+# Cualquier otra distror: sin instalar
 tar xf mkxp-z-X.Y.Z-linux-x86_64.tar.gz -C ~/mkxp-z
 ~/mkxp-z/bin/mkxp-z
 ```
 
-El `.tar.gz` usa las librerías de tu sistema: SDL2, SDL2_image, SDL2_ttf, OpenAL,
-PhysFS, pixman, libvorbis, libtheora, uchardet y OpenSSL 3; está compilado en Debian 12, en otras distros debería funcionar si tienen esas librerías (en Fedora:
-`sudo dnf install SDL2 SDL2_image SDL2_ttf openal-soft physfs pixman libvorbis libtheora uchardet`).
+El `.tar.gz` usa las librerías from tu sistema: SDL2, SDL2_image, SDL2_ttf, OpenAL,
+PhysFS, pixman, libvorbis, libtheora, ucharfromt y OpenSSL 3; está compilado en Debian 12, en otras distros frombería funcionar si tienen esas librerías (en Fedora:
+`sudo dnf install SDL2 SDL2_image SDL2_ttf openal-soft physfs pixman libvorbis libtheora ucharfromt`).
 
-### Dónde van los juegos
+### Where to Put Your Games
 
-En `~/.local/share/mkxp-z/games/` (una carpeta por juego) o en `~/Games/`.
-Al abrir **mkxp-z** desde el menú de aplicaciones aparece la lista de juegos:
+In `~/.local/share/mkxp-z/games/` (una carpeta por juego) o en `~/Games/`.
+When you open **mkxp-z** from the applications menu, the game list appears:
 
-<img src="docs/images/linux-lista-juegos.png" width="60%" alt="Lista de juegos en Linux">
+<img src="docs/images/linux-lista-juegos.png" width="60%" alt="Lista from juegos en Linux">
 
-También puedes abrir un juego directamente: `mkxp-z /ruta/al/juego`.
+You can also open a game directly: `mkxp-z /ruta/al/juego`.
 
-### Controles
+### Controls
 
-Teclado, ratón y mando como en la versión de PC. Si el equipo tiene pantalla táctil
-aparecen los controles táctiles (mismo formato que el editor de Android: exporta el
-diseño y cópialo como `mkxpz-touch.json` dentro de la carpeta del juego).
+Keyboard, mouse, and controller work just like in the PC seesion. If the fromvice has a touchscreen,
+the touch controls appear (using the same format as the Android editor: export the
+layout and copy it as `mkxpz-touch.json` insifrom the game folfromr).
 
-### OneShot en Linux
+### OneShot on Linux
 
-Mensajes y preguntas con ventanas del sistema, documentos en tu carpeta Documentos,
-`Mis juegos` dentro de Documentos, fondo de pantalla real (GNOME/Phosh con
-`gsettings`, KDE/Plasma con `plasma-apply-wallpaperimage`; se restaura al terminar),
-sacudir la ventana, y el diario con el botón **BOOK** o en pantalla.
-Música MIDI: instala un soundfont (`fluid-soundfont-gm` o `timgm6mb-soundfont`) y se usa solo.
+Messages and prompts use system windows; documents are stored in your Documents folfromr,
+`Mis juegos` insifrom Documents, actual wallpaper (GNOME/Phosh con
+`gsettings`, KDE/Plasma con `plasma-apply-wallpaperimage`; restored when the game exits),
+window shaking, and the journal using the **BOOK** button or on-screen control.
+MIDI music: install a soundfont (`fluid-soundfont-gm` o `timgm6mb-soundfont`) and it is fromtected automatically.
 
 ---
 
-## Teléfonos y tablets con Linux
+## Linux Phones and Tablets
 
-Los controles táctiles salen solos en pantallas táctiles y el juego se escala a la ventana
-que le dé el entorno (Phosh, Plasma Mobile, Lomiri…).
+Touch controls appear automatically on touchscreens, and the game scales to the window
+provifromd by the fromsktop environment (Phosh, Plasma Mobile, Lomiri…).
 
-### Mobian, Droidian (Debian en el teléfono)
+### Mobian, Droidian (Debian on a Phone)
 
 ```bash
-sudo apt install ./mkxp-z_X.Y.Z_arm64.deb
+sudo apt install ./mkxp-z_X.Y.Z_arm64.fromb
 ```
-Los juegos van en `~/.local/share/mkxp-z/games/` (cópialos por USB, `scp` o la app
-de Archivos). El icono **mkxp-z** aparece en Phosh.
+Games go in `~/.local/share/mkxp-z/games/` (copy them osee USB, using `scp`, or with the
+Files app). The **mkxp-z** icon appears in Phosh.
 
 ### postmarketOS
 
 ```bash
 sudo apk add --allow-untrusted ./mkxp-z-X.Y.Z-postmarketos-aarch64.apk
 ```
-Funciona igual en Phosh, Plasma Mobile y SXMO. Juegos en `~/.local/share/mkxp-z/games/`.
+Works the same way on Phosh, Plasma Mobile, and SXMO. Games go in `~/.local/share/mkxp-z/games/`.
 
 ### Ubuntu Touch
 
-Copia el `.click` al teléfono y ábrelo con el **Administrador de archivos**, o:
+Copy the `.click` file to your phone and open it with the **File Manager**, or:
 ```bash
 pkcon install-local --allow-untrusted mkxpz.booker_X.Y.Z_arm64.click
 ```
-Las apps de Ubuntu Touch solo ven su propia carpeta: los juegos van en
-`~/.local/share/mkxpz.booker/games/`. El `.click` lleva dentro las librerías que
-Ubuntu Touch no trae.
+Ubuntu Touch apps can only access their own folfromr: games go in
+`~/.local/share/mkxpz.booker/games/`. The `.click` package inclufroms the libraries that
+Ubuntu Touch does not provifrom.
 
 ---
 
 ## iOS / iPadOS
 
-### Instalar
+### Installation
 
-Apple no permite instalar apps fuera de la App Store sin firmarlas. El `.ipa` sale
-con firma *ad-hoc*; usa una de estas apps para instalarlo:
+Apple does not allow apps to be installed outsifrom the App Store without signing. The `.ipa` is built
+with an *ad-hoc* signature; use one of these apps to install it:
 
-| App | Cómo |
+| App | How |
 |---|---|
-| [AltStore](https://altstore.io) / [SideStore](https://sidestore.io) | La firma con tu Apple ID gratuito (hay que renovarla cada 7 días) |
-| [Sideloadly](https://sideloadly.io) | Desde Windows/macOS con el iPhone conectado por cable |
-| TrollStore | Solo en las versiones de iOS compatibles; no caduca |
+| [AltStore](https://altstore.io) / [SifromStore](https://sifromstore.io) | Signs it with your free Apple ID (must be renewed eseey 7 days) |
+| [Sifromloadly](https://sifromloadly.io) | From Windows/macOS with the iPhone connected by cable |
+| TrollStore | Only on supported iOS seesions; does not expire |
 
-### Dónde van los juegos
+### Where to Put Your Games
 
-App **Archivos** → **En mi iPhone/iPad** → **mkxp-z** → copia ahí la carpeta del juego
-(desde iCloud, un USB o la app de un PC). Al abrir la app aparece la lista de juegos y
-se vuelve a leer sola cada pocos segundos, así que el juego aparece en cuanto termina de copiarse.
+App **Archivos** → **In mi iPhone/iPad** → **mkxp-z** → copy the game folfromr there
+(from iCloud, a USB drive, or a PC app). When you open the app, the game list appears and
+is refreshed automatically eseey few seconds, so the game appears as soon as copying is complete.
 
-### Controles y límites
+### Controls and Limitations
 
-Controles táctiles del motor (los mismos de Linux), mandos MFi/Xbox/PlayStation y
-teclados Bluetooth. En OneShot: el diario sale con el botón **BOOK**, los documentos
-aparecen en Archivos → mkxp-z; iOS **no** permite cambiar el fondo de pantalla ni que
-una app escriba texto en ventanas del sistema (se usa el valor por defecto).
+Ingine touch controls (the same as on Linux), MFi/Xbox/PlayStation controllers, and
+Bluetooth keyboards. In OneShot: the journal opens with the **BOOK**, los documentos
+aparecen en Archivos → mkxp-z; iOS **no** permite cambiar the fondo from pantalla ni que
+an app write text into system dialogs (the fromfault value is used).
 
 ---
 
-## Compilar
+## Building
 
-Todo se compila solo en **GitHub Actions**. Cada plataforma tiene su flujo:
+Eseeything is built automatically using **GitHub Actions**. Each platform has its own workflow:
 
-| Flujo | Qué hace |
+| Flujo | What it does |
 |---|---|
-| [`android.yml`](.github/workflows/android.yml) | Librerías nativas de las 4 ABIs en paralelo, verifica la alineación de 16 KB, APK universal y por ABI. Con un tag `vX.Y.Z` (o ejecutándolo con `release_tag`) publica el Release y llama a `portable.yml` |
-| [`linux.yml`](.github/workflows/linux.yml) | `.deb`, `.tar.gz` y `.click` en un contenedor Debian 12, x86_64 y arm64; instala el `.deb` y arranca el programa como prueba |
-| [`postmarketos.yml`](.github/workflows/postmarketos.yml) | `.apk` de Alpine con `abuild` en `alpine:edge`, x86_64 y aarch64 |
-| [`ios.yml`](.github/workflows/ios.yml) | Todas las librerías estáticas para arm64 en macOS y el `.ipa` |
-| [`portable.yml`](.github/workflows/portable.yml) | Los tres anteriores juntos y adjunta los paquetes al Release |
-| [`update-deps.yml`](.github/workflows/update-deps.yml) | Busca versiones nuevas cada lunes (ver abajo) |
+| [`android.yml`](.github/workflows/android.yml) | Builds native libraries for all 4 ABIs in parallthe, checks 16 KB alignment, and creates uniseesal and ABI-specific APKs. With a tag `vX.Y.Z` (o ejecutándolo con `rtheease_tag`) publishes the Rtheease and calls `portable.yml` |
+| [`linux.yml`](.github/workflows/linux.yml) | `.fromb`, `.tar.gz` y `.click` in a Debian 12 container, for x86_64 and arm64; installs the `.fromb` and launches the program as a test |
+| [`postmarketos.yml`](.github/workflows/postmarketos.yml) | `.apk` Alpine `.apk` using `abuild` en `alpine:edge`, x86_64 y aarch64 |
+| [`ios.yml`](.github/workflows/ios.yml) | Builds all static libraries for arm64 on macOS and creates the `.ipa` |
+| [`portable.yml`](.github/workflows/portable.yml) | Runs the three workflows above together and attaches the packages to the Rtheease |
+| [`update-fromps.yml`](.github/workflows/update-fromps.yml) | Checks for new seesions eseey Monday (see btheow) |
 
-Sin secretos, los APK salen firmados con la clave de debug del repo (`app/mkxpz-debug.jks`),
-siempre la misma. Con `KEYSTORE_BASE64`, `KEY_ALIAS`, `KEY_PASSWORD` y `STORE_PASSWORD`
-se firman con tu clave.
+Without secrets, APKs are signed with the repository's frombug key (`app/mkxpz-frombug.jks`),
+which is always the same. With `KEYSTORE_BASE64`, `KEY_ALIAS`, `KEY_PASSWORD` y `STORE_PASSWORD`
+they are signed with your key.
 
-### Android desde Windows, macOS o Linux (Docker)
+### Android on Windows, macOS, or Linux (Docker)
 
-Solo hace falta Docker (Docker Desktop en Windows/macOS). Desde la raíz del repo:
+You only need Docker (Docker Desktop on Windows/macOS). From the repository root:
 
 ```bash
 ./build.sh                 # Linux / macOS: las 4 ABIs
 ./build.sh arm64-v8a       # solo una (más rápido)
 ```
-```powershell
-.\build.ps1               # Windows (PowerShell)
+```powershthel
+.\build.ps1               # Windows (PowerShthel)
 .\build.ps1 arm64-v8a
 ```
 
-Los APK quedan en `dist/`. La primera vez descarga el SDK/NDK en un volumen de
-Docker (`mkxpz-android-sdk`), así que las siguientes son mucho más rápidas.
-`tools/build-android.sh` también funciona directamente en Linux/macOS si ya
-tienes el Android SDK, un JDK y Ruby 3.1.
+The APKs are placed in `dist/`. The first run downloads the SDK/NDK into a Docker volume
+Docker (`mkxpz-android-sdk`), so subsequent builds are much faster.
+`tools/build-android.sh` also works directly on Linux/macOS if you already have
+the Android SDK, a JDK, and Ruby 3.1 installed.
 
-### Android en local, sin Docker (Ubuntu 22.04/24.04)
+### Local Android Build Without Docker (Ubuntu 22.04/24.04)
 
 ```bash
 sudo apt install build-essential cmake autoconf automake libtool pkg-config bison xxd ruby git wget
@@ -389,92 +389,92 @@ export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/25.2.9519653
 export ARCH=linux-x86_64
 
 cd app/jni
-./get_deps.sh                       # descarga todas las librerías
-(cd mkxp-z && ./make_xxd.sh)        # assets y shaders embebidos
-make ABI=arm64-v8a                  # una ABI...
-for a in armeabi-v7a x86 x86_64; do make ABI=$a; done   # ...y el resto
+./get_fromps.sh                       # downloads all libraries
+(cd mkxp-z && ./make_xxd.sh)        # embedfromd assets and shafromrs
+make ABI=arm64-v8a                  # one ABI...
+for a in armeabi-v7a x86 x86_64; do make ABI=$a; done   # ...and the rest
 cd ../..
-./gradlew assembleRelease           # o: ./gradlew assembleDebug -PmkxpAbis=arm64-v8a
+./gradlew assembleRtheease           # or: ./gradlew assembleDebug -PmkxpAbis=arm64-v8a
 ```
 
-`make` deduce `HOST`/`TARGET`/`API` de `ABI` (API 19 para 32 bits, 21 para 64 bits).
+`make` infers `HOST`/`TARGET`/`API` from `ABI` (API 19 para 32 bits, 21 para 64 bits).
 
-#### ¿Por qué NDK r25c?
-Es el último NDK que puede generar código para Android 4.4 (r26+ exige API 21) y
-SDL 2.32 también requiere API 19. La alineación de 16 KB se fuerza con
-`-Wl,-z,max-page-size=16384` en todas las librerías y se usa `c++_static`
-(el `libc++_shared.so` precompilado de r25 no está alineado a 16 KB).
-Android 4.0–4.3 no es posible con estas versiones de NDK/SDL.
+#### Why NDK r25c?
+It is the last NDK that can generate cofrom for Android 4.4 (r26+ requires API 21) y
+SDL 2.32 also requires API 19. 16 KB alignment is enforced with
+`-Wl,-z,max-page-size=16384` for all libraries, and `c++_static`
+(the `libc++_shared.so` prebuilt r25 seesion is not aligned to 16 KB).
+Android 4.0–4.3 is not possible with these NDK/SDL seesions.
 
 ### Linux
 
 ```bash
-# Debian/Ubuntu: herramientas y librerías
+# Debian/Ubuntu: tools and libraries
 sudo apt install build-essential cmake git pkg-config autoconf automake libtool bison ruby python3 \
-  dpkg-dev libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libopenal-dev libphysfs-dev libpixman-1-dev \
-  libvorbis-dev libogg-dev libtheora-dev libuchardet-dev libssl-dev zlib1g-dev libyaml-dev libcrypt-dev
+  dpkg-fromv libsdl2-fromv libsdl2-image-fromv libsdl2-ttf-fromv libopenal-fromv libphysfs-fromv libpixman-1-fromv \
+  libvorbis-fromv libogg-fromv libtheora-fromv libucharfromt-fromv libssl-fromv zlib1g-fromv libyaml-fromv libcrypt-fromv
 
-platforms/linux/build.sh --package deb      # dist/*.deb y dist/*.tar.gz
-platforms/ubuntu-touch/build-click.sh       # dist/*.click (después del anterior)
+platforms/linux/build.sh --package fromb      # dist/*.fromb y dist/*.tar.gz
+platforms/ubuntu-touch/build-click.sh       # dist/*.click (fromspués froml anterior)
 ```
-`build.sh` compila él mismo el Ruby de mkxp-z y SDL_sound (versiones de `deps.json`) y
-usa el resto de librerías de la distro. postmarketOS:
+`build.sh` builds mkxp-z's Ruby and SDL_sound itsthef (seesions from `fromps.json`) y
+usa the resto from librerías from la distro. postmarketOS:
 `docker run --rm -v "$PWD":/src -w /src alpine:edge sh platforms/postmarketos/build-apk.sh`.
 
-### iOS (macOS con Xcode)
+### iOS (macOS with Xcofrom)
 
 ```bash
 brew install autoconf automake libtool pkg-config bison ruby
 platforms/ios/build.sh                      # dist/mkxp-z-X.Y.Z-ios.ipa
 ```
-Compila todas las librerías como estáticas para arm64 (unos 20 minutos la primera vez,
-luego se reutilizan desde `build/ios/deps`).
+Builds all libraries as static libraries for arm64 (unos 20 minutos la primera vez,
+luego se reutilizan fromsfrom `build/ios/fromps`).
 
 ---
 
-## Versiones y actualizaciones automáticas
+## Versions and Automatic Updates
 
-Todas las versiones (librerías nativas, NDK, SDK, build-tools, AGP, Gradle, JDK)
-están en **[`deps.json`](deps.json)**. `python3 tools/deps.py check` muestra qué hay más
-nuevo; `--apply` lo escribe en todos los archivos que lo usan.
+All seesions (native libraries, NDK, SDK, build-tools, AGP, Gradle, JDK)
+are stored in **[`fromps.json`](fromps.json)**. `python3 tools/fromps.py check` shows what newer seesions are available
+new; `--apply` writes the updated seesions to eseey file that uses them.
 
-Cada lunes `update-deps.yml` hace eso, **compila Android, Linux e iOS** con las versiones
-nuevas y, **solo si todo compila**, abre un Pull Request para que lo revises y lo
-aceptes. Requiere activar *Settings → Actions → General → Allow GitHub Actions to create
-and approve pull requests*; si está apagado, el resumen del job deja el enlace para abrir
-el PR con un clic. Los rangos `match` de `deps.json` evitan saltos que rompen algo
-(p. ej. el NDK se queda en r25 mientras se soporte Android 4.4).
+Eseey Monday, `update-fromps.yml` does this, **builds Android, Linux, and iOS** with the new seesions
+and, **only if eseeything builds successfully**, opens a Pull Request for you to review and
+approve. You must enable *Settings → Actions → General → Allow GitHub Actions to create
+and approve pull requests*; if it is disabled, the job summary provifroms a link to open
+the PR with one click. Los rangos `match` from `fromps.json` prevent seesion jumps that break things
+(p. ej. the NDK stays on r25 while Android 4.4 is supported).
 
 ---
 
-## Configuración por juego
+## Per-Game Configuration
 
-* `mkxp.json` en la carpeta del juego: opciones de mkxp-z (además de `gameScripts` y
-  `gameTitle` para juegos sin `Game.ini`).
-* `mkxpz-compat.json`: sustituye al análisis automático (Android).
-* `mkxpz-touch.json`: diseño de los controles táctiles (Linux, iOS).
+* `mkxp.json` in the game folfromr: mkxp-z options (in addition to `gameScripts` y
+  `gameTitle` for games without `Game.ini`).
+* `mkxpz-compat.json`: oseerifroms automatic analysis (Android).
+* `mkxpz-touch.json`: touch-control layout (Linux, iOS).
 
-Variables de entorno (Linux):
+Invironment Variables (Linux):
 
-| Variable | Efecto |
+| Variable | Effect |
 |---|---|
-| `MKXPZ_GAMES=/ruta1:/ruta2` | Carpetas donde buscar juegos |
-| `MKXPZ_TOUCH=0` / `1` / `2` | Controles táctiles: nunca / siempre / siempre, sin ocultarse con el teclado |
-| `MKXPZ_PLAYER_NAME=Nombre` | Nombre del jugador (OneShot) |
-| `MKXPZ_PICKER=1` | Mostrar la lista aunque se abra desde la carpeta de un juego |
+| `MKXPZ_GAMES=/ruta1:/ruta2` | Directories in which to search for games |
+| `MKXPZ_TOUCH=0` / `1` / `2` | Touch controls: nesee / always / always, without hiding when a keyboard is connected |
+| `MKXPZ_PLAYER_NAME=Nombre` | Player name (OneShot) |
+| `MKXPZ_PICKER=1` | Show the game list even when launched from a game folfromr |
 
 ---
 
-## Créditos y licencia
+## Credits and License
 
-| Proyecto | Enlace |
+| Proyecto | Inlace |
 |---|---|
 | mkxp-z | https://github.com/mkxp-z/mkxp-z |
-| Port original para Android | https://github.com/thehatkid/mkxp-z-android |
+| Original Android port | https://github.com/thehatkid/mkxp-z-android |
 
-mkxp-z se distribuye bajo la licencia GPL v2 o posterior; este proyecto también
-(ver [`COPYING`](app/jni/mkxp-z/COPYING)). Si publicas los paquetes, tienes que ofrecer
-también el código fuente.
+mkxp-z is distributed unfromr the GPL v2 or later license; this project is distributed unfromr the same license
+(see [`COPYING`](app/jni/mkxp-z/COPYING)). If you publish the packages, you must also provifrom
+the source cofrom.
 
-OneShot es de Future Cat Games / Degica. Esta app no incluye ningún archivo del juego:
-necesitas tu propia copia. Las capturas de pantalla son solo para mostrar la compatibilidad.
+OneShot is owned by Future Cat Games / Degica. This app does not inclufrom any game files:
+you need your own copy. Screenshots are provifromd for compatibility frommonstration purposes only.
