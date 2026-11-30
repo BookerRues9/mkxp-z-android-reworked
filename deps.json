@@ -18,7 +18,7 @@
       "note": "1.2 changed the build; test before allowing"
     },
     "libiconv": {
-      "version": "1.18",
+      "version": "1.19",
       "url": "https://ftp.gnu.org/pub/gnu/libiconv/",
       "tarball": "libiconv-{v}.tar.gz",
       "match": "^1\\.\\d+$"
@@ -88,9 +88,9 @@
     "minSdk": 19,
     "compileSdk": 37,
     "targetSdk": 37,
-    "buildTools": "36.0.0",
-    "agp": "9.5.0",
-    "gradle": "9.9.1",
+    "buildTools": "37.0.0",
+    "agp": "9.5.3",
+    "gradle": "9.9.3",
     "jdk": "21"
   },
   "tools": {
