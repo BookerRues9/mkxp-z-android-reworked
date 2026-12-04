@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 # Versions (NDK, SDK platform, build tools, libraries) come from deps.json
 # through "python3 tools/deps.py ci-env" at the start of every job.
@@ -117,7 +118,7 @@ jobs:
         with:
           name: native-${{ matrix.abi }}
           path: app/jni/build-${{ matrix.abi }}
-          retention-days: 7
+          retention-days: 1
 
   # ------------------------------------------------------------------------
   # 2. APK (ndk-build for mkxp-z/SDL + Gradle)
@@ -250,7 +251,7 @@ jobs:
         with:
           name: mkxp-z-android-apks
           path: dist/*.apk
-          retention-days: 30
+          retention-days: 2
 
       - name: Resolve release tag
         id: tag
@@ -296,3 +297,24 @@ jobs:
     uses: ./.github/workflows/portable.yml
     with:
       release_tag: ${{ needs.apk.outputs.tag }}
+
+  # Free plan: 500 MB of artifact storage for the whole account and one build
+  # uploads ~500 MB. Keep only this run's APK/AAB (the releases keep the
+  # published versions) so the next build never hits the quota.
+  cleanup-artifacts:
+    name: Clean up old artifacts
+    needs: apk
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Delete native builds and artifacts of earlier runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+        run: |
+          gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
+            -q ".artifacts[] | select(.workflow_run.id != $RUN or (.name | startswith(\"native-\"))) | .id" |
+          while read -r id; do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "deleted $id"
+          done
