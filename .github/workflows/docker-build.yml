@@ -18,3 +18,4 @@ jobs:
         with:
           name: docker-apks
           path: dist/*.apk
+          retention-days: 2

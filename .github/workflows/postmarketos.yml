@@ -54,3 +54,4 @@ jobs:
         with:
           name: postmarketos-${{ matrix.arch }}
           path: dist/*.apk
+          retention-days: 2

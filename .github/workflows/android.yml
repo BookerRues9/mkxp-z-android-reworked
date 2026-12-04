@@ -303,7 +303,7 @@ jobs:
   # published versions) so the next build never hits the quota.
   cleanup-artifacts:
     name: Clean up old artifacts
-    needs: apk
+    needs: [apk, other-platforms]
     if: always()
     runs-on: ubuntu-24.04
     steps:
@@ -313,8 +313,16 @@ jobs:
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_id }}
         run: |
+          # Every workflow's artifacts (Android, Linux, iOS, postmarketOS...),
+          # except this run's packages and runs still in progress.
           gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
-            -q ".artifacts[] | select(.workflow_run.id != $RUN or (.name | startswith(\"native-\"))) | .id" |
-          while read -r id; do
-            gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "deleted $id"
+            -q '.artifacts[] | select(.expired | not) | "\(.id) \(.workflow_run.id) \(.name)"' |
+          while read -r id run name; do
+            if [ "$run" = "$RUN" ]; then
+              case "$name" in native-*) ;; *) continue ;; esac
+            else
+              st=$(gh api "repos/$REPO/actions/runs/$run" -q .status 2>/dev/null || echo completed)
+              [ "$st" = completed ] || continue
+            fi
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "deleted $name ($id) from run $run"
           done

@@ -79,3 +79,4 @@ jobs:
         with:
           name: linux-${{ matrix.arch }}
           path: dist/*
+          retention-days: 2
