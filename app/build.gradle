@@ -17,7 +17,8 @@ android {
     ndkVersion = '25.2.9519653'
 
     defaultConfig {
-        applicationId = 'com.hatkid.mkxpz'
+        // PC2Android rgss3 preset builds override this (-PapplicationId=...)
+        applicationId = (project.findProperty('applicationId') ?: 'com.hatkid.mkxpz').toString()
         // Android 4.4 KitKat (32-bit ABIs). 64-bit ABIs need Android 5.0+.
         minSdk = 19
         targetSdk = 37
@@ -67,6 +68,15 @@ android {
             reset()
             include(*mkxpAbis)
             universalApk = true
+        }
+    }
+
+    sourceSets {
+        // PC2Android rgss3 preset builds: -PextraAssets=<dir> adds game/**,
+        // game.preset.json, game.manifest.sha256 and licenses/** to the APK.
+        def extraAssets = project.findProperty('extraAssets')
+        if (extraAssets != null) {
+            main.assets.srcDir(extraAssets.toString())
         }
     }
 

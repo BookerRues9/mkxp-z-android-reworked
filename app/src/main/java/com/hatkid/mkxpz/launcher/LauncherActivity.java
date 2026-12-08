@@ -76,6 +76,11 @@ public class LauncherActivity extends Activity
     protected void onCreate(Bundle savedInstanceState)
     {
         super.onCreate(savedInstanceState);
+        org.json.JSONObject preset = PresetInstaller.config(this);
+        if (preset != null) {
+            launchPreset(preset);
+            return;
+        }
         buildUi();
         mBack = new BackHandler(this, () -> {
             if (mDrawer.isOpen()) {
@@ -89,17 +94,53 @@ public class LauncherActivity extends Activity
             AppPaths.ensure(AppPaths.traditional());
     }
 
+    /** Single-game preset: expand assets, then go straight to the title. */
+    private void launchPreset(final org.json.JSONObject preset)
+    {
+        final TextView wait = new TextView(this);
+        wait.setText(R.string.preset_preparing);
+        wait.setTextColor(0xFFFFFFFF);
+        wait.setTextSize(16);
+        wait.setGravity(Gravity.CENTER);
+        setContentView(wait);
+        new Thread(() -> {
+            try {
+                File dir = PresetInstaller.ensureInstalled(LauncherActivity.this, preset);
+                runOnUiThread(() -> {
+                    Intent i = new Intent(LauncherActivity.this, MainActivity.class);
+                    i.putExtra(MainActivity.EXTRA_GAME_PATH, dir.getAbsolutePath());
+                    i.putExtra(MainActivity.EXTRA_GAME_TITLE, preset.optString("title", dir.getName()));
+                    i.putExtra(MainActivity.EXTRA_GAME_ID, "preset");
+                    startActivity(i);
+                    finish();
+                });
+            } catch (Exception e) {
+                android.util.Log.e("mkxp-z[Preset]", "preset expand failed", e);
+                runOnUiThread(() -> {
+                    Toast.makeText(LauncherActivity.this,
+                        getString(R.string.preset_failed, String.valueOf(e.getMessage())),
+                        Toast.LENGTH_LONG).show();
+                    buildUi();
+                    mBack = new BackHandler(LauncherActivity.this, () -> false);
+                });
+            }
+        }, "preset-install").start();
+    }
+
     @Override
     protected void onResume()
     {
         super.onResume();
+        if (mList == null)
+            return;
         refresh();
     }
 
     @Override
     protected void onDestroy()
     {
-        mBack.unregister();
+        if (mBack != null)
+            mBack.unregister();
         super.onDestroy();
     }
 
@@ -107,8 +148,9 @@ public class LauncherActivity extends Activity
     @SuppressWarnings("deprecation")
     public void onBackPressed()
     {
-        if (!mBack.handle())
-            super.onBackPressed();
+        if (mBack != null && mBack.handle())
+            return;
+        super.onBackPressed();
     }
 
     // ------------------------------------------------------------------ UI

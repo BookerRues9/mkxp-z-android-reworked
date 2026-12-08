@@ -23,7 +23,13 @@ class Win32API
       else
         val.bytesize
       end
-    when "WritePrivateProfileString", "WritePrivateProfileStringA" then 1
+    when "GetPrivateProfileInt", "GetPrivateProfileIntA", "GetPrivateProfileIntW"
+      section, key, default, file = a
+      val = Win32API.ini_value(file.to_s, section.to_s, key.to_s)
+      val.nil? ? default.to_i : val.to_i
+    when "WritePrivateProfileString", "WritePrivateProfileStringA", "WritePrivateProfileStringW"
+      section, key, value, file = a
+      Win32API.ini_write(file.to_s, section, key, value) ? 1 : 0
     when "GetAsyncKeyState", "GetKeyState" then 0
     when "GetKeyboardState" then 1
     when "FindWindow", "FindWindowA", "FindWindowEx", "GetActiveWindow", "GetForegroundWindow", "GetDesktopWindow" then 1
@@ -58,12 +64,64 @@ class Win32API
   end
   alias Call call
 
+  def self.ini_path(file)
+    file.empty? ? "Game.ini" : file.sub(/^\.[\\\/]/, "")
+  end
+
+  # Writes key=value under [section], preserving the rest of the file.
+  # nil key removes the section, nil value removes the key.
+  def self.ini_write(file, section, key, value)
+    path = ini_path(file)
+    sec = section.to_s.encode("UTF-8").b
+    return false if sec.empty?
+    key_b = key.nil? ? nil : key.to_s.encode("UTF-8").b
+    lines = File.exist?(path) ? File.binread(path).split(/(?<=\n)/) : []
+    sec_rx = /\A\s*\[\s*#{Regexp.escape(sec)}\s*\]\s*\z/i
+    key_rx = key_b && /\A\s*#{Regexp.escape(key_b)}\s*=/
+    head = lines.index { |l| l =~ sec_rx }
+    stop = head
+    if head
+      stop = head + 1
+      stop += 1 while stop < lines.size && lines[stop] !~ /\A\s*\[/
+    end
+    if key_b.nil?
+      return true if head.nil?
+      lines.slice!(head...stop)
+    elsif value.nil?
+      if head
+        cut = (head + 1...stop).find { |i| lines[i] =~ key_rx }
+        lines.delete_at(cut) if cut
+      end
+    else
+      entry = key_b + "=".b + value.to_s.b
+      hit = head && (head + 1...stop).find { |i| lines[i] =~ key_rx }
+      if hit
+        eol = lines[hit][/\r?\n\z/] || "\n"
+        lines[hit] = entry + eol
+      elsif head
+        lines[stop - 1] += "\n" if stop > head && lines[stop - 1] !~ /\n\z/
+        lines.insert(stop, entry + "\n")
+      else
+        lines << "\n" unless lines.empty? || lines.last.end_with?("\n")
+        lines << "[".b + sec + "]".b + "\n"
+        lines << entry + "\n"
+      end
+    end
+    File.binwrite(path, lines.join)
+    INI_CACHE.delete(path)
+    true
+  rescue StandardError
+    false
+  end
+
   def self.ini_value(file, section, key)
-    path = file.empty? ? "Game.ini" : file.sub(/^\.[\\\/]/, "")
+    path = ini_path(file)
     INI_CACHE[path] ||= begin
       h = {}
       cur = nil
-      File.read(path).force_encoding("UTF-8").each_line do |l|
+      # INI files carry cp932 titles (invalid UTF-8): a UTF-8 regex raises
+      # ArgumentError and the rescue below would silently return every default.
+      File.binread(path).force_encoding("ASCII-8BIT").each_line do |l|
         l = l.strip
         if l =~ /^\[(.+)\]$/ then cur = $1.downcase
         elsif cur && l.include?("=")
