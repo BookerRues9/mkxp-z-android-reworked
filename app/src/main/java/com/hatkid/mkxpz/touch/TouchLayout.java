@@ -23,7 +23,8 @@ public class TouchLayout
 
     /** Keys offered by the editor's "Add button" list: label -> Android key code. */
     public static final Object[][] KEYS = {
-        // RGSS buttons (mkxp binds Z X C A S D Q W to A B C X Y Z L R)
+        // Keyboard bindings differ per RGSS version (RGSS1: Z=A, C=C; RGSS2+
+        // binds only Z=C). Space/Enter=C, X/Esc=B, Shift=A on every version.
         {"A (Z)", KeyEvent.KEYCODE_Z}, {"B (X)", KeyEvent.KEYCODE_X}, {"C (C)", KeyEvent.KEYCODE_C},
         {"X (A)", KeyEvent.KEYCODE_A}, {"Y (S)", KeyEvent.KEYCODE_S}, {"Z (D)", KeyEvent.KEYCODE_D},
         {"L (Q)", KeyEvent.KEYCODE_Q}, {"R (W)", KeyEvent.KEYCODE_W},
@@ -112,14 +113,19 @@ public class TouchLayout
         return new TouchControl(TouchControl.BUTTON, key, label, x, y, 54);
     }
 
-    /** Standard RPG Maker layout: D-pad + A B C X Y Z L R + modifiers. */
+    /**
+     * Standard RPG Maker layout: D-pad + A B C X Y Z L R + modifiers.
+     * OK and A map to Space and Shift: RGSS2+ has no letter-C binding
+     * (only RGSS1 binds C to Input::C), while Space/Enter and Shift mean
+     * Input::C and Input::A on every RGSS version.
+     */
     public static TouchLayout genericDefault()
     {
         TouchLayout l = new TouchLayout();
         l.controls.add(new TouchControl(TouchControl.DPAD, 0, "", 0.13f, 0.68f, 150));
-        l.controls.add(b(KeyEvent.KEYCODE_C, "C", 0.93f, 0.62f));
+        l.controls.add(b(KeyEvent.KEYCODE_SPACE, "C", 0.93f, 0.62f));
         l.controls.add(b(KeyEvent.KEYCODE_X, "B", 0.85f, 0.76f));
-        l.controls.add(b(KeyEvent.KEYCODE_Z, "A", 0.77f, 0.88f));
+        l.controls.add(b(KeyEvent.KEYCODE_SHIFT_LEFT, "A", 0.77f, 0.88f));
         l.controls.add(b(KeyEvent.KEYCODE_A, "X", 0.85f, 0.48f));
         l.controls.add(b(KeyEvent.KEYCODE_S, "Y", 0.93f, 0.36f));
         l.controls.add(b(KeyEvent.KEYCODE_D, "Z", 0.77f, 0.62f));

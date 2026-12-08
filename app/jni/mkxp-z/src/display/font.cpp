@@ -27,6 +27,7 @@
 #include "boost-hash.h"
 #include "util.h"
 #include "config.h"
+#include "debugwriter.h"
 
 #include <string>
 #include <utility>
@@ -139,7 +140,11 @@ void SharedFontState::initFontSetCB(SDL_RWops &ops,
 	TTF_Font *font = TTF_OpenFontRW(&ops, 0, 0);
 
 	if (!font)
+	{
+		/* Missing/broken font file: make the ENOENT visible in the log */
+		Debug() << "Font: cannot open" << filename;
 		return;
+	}
 
 	std::string family = TTF_FontFaceFamilyName(font);
 	std::string style = TTF_FontFaceStyleName(font);
